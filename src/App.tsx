@@ -44,6 +44,7 @@ import { useQuiz } from './hooks/useQuiz';
 import { useScore } from './hooks/useScore';
 import { useSession } from './hooks/useSession';
 import { getLastSession, clearPracticeData } from './data/practiceStore';
+import { trackNoteQuizAttempt } from './data/analytics';
 import { recordSkill, clearSkills } from './data/skillStore';
 import { isManualTempo } from './data/tempo';
 import { courseLocation, readCourseRoute, type CourseEntry } from './data/courseRoute';
@@ -222,6 +223,7 @@ function App() {
     onCorrect: recordCorrect,
     onWrong: recordWrong,
     onAttempt: (input) => {
+      trackNoteQuizAttempt(input.quizType);
       session.record(input);
       setMsLog((log) => [...log.slice(-499), input.responseTimeMs]);
       recordSkill(input.quizType === 'interval' ? 'degree' : 'note', input.isCorrect);

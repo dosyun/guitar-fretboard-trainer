@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Segmented } from 'antd';
 import { INTERVAL_NAMES } from '../data/fretboard';
 import { playMidi } from '../data/audio';
+import { trackOnce } from '../data/analytics';
 import { useSession } from '../hooks/useSession';
 import { getLastSession } from '../data/practiceStore';
 import { FootSwitch } from './FootSwitch';
@@ -145,6 +146,7 @@ export function EarTrainingQuiz({ accidental, onLearn, strings, fretRange, maxFr
 
   const answer = (choiceKey: string) => {
     if (feedback || !q) return;
+    trackOnce('ear_training_start', { tool_name: 'fretboard' });
     const ok = choiceKey === q.answer;
     session.record({
       quizType: 'ear',

@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { track } from './analytics';
 import type { CourseEventName } from './analytics';
+import type { QuizType } from '../types/practice';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -53,4 +54,97 @@ it('gtagの読込前も既存キューを保持してArguments形式で追加す
   expect(window.dataLayer).toBe(queue);
   expect(queue).toHaveLength(2);
   expect(Array.from(queue[1] as IArguments)).toEqual(['event', 'course_day_start', { course_day: 2 }]);
+});
+
+describe('ツール利用の初回計測', () => {
+  beforeEach(() => vi.resetModules());
+
+  it.each(['fretboard_quiz_start', 'ear_training_start'] as const)(
+    '%sは同じページで初回だけ送る',
+    async (name) => {
+      const { trackOnce } = await import('./analytics');
+      const gtag = vi.fn();
+      vi.stubGlobal('window', { gtag });
+      trackOnce(name, { tool_name: 'fretboard' });
+      expect(gtag.mock.calls).toEqual([['event', name, { tool_name: 'fretboard' }]]);
+      trackOnce(name, { tool_name: 'fretboard' });
+      expect(gtag).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('音名と耳トレは互いに独立して初回を数える', async () => {
+    const { trackOnce } = await import('./analytics');
+    const gtag = vi.fn();
+    vi.stubGlobal('window', { gtag });
+    trackOnce('fretboard_quiz_start', { tool_name: 'fretboard' });
+    trackOnce('ear_training_start', { tool_name: 'fretboard' });
+    trackOnce('fretboard_quiz_start', { tool_name: 'fretboard' });
+    trackOnce('ear_training_start', { tool_name: 'fretboard' });
+    expect(gtag.mock.calls).toEqual([
+      ['event', 'fretboard_quiz_start', { tool_name: 'fretboard' }],
+      ['event', 'ear_training_start', { tool_name: 'fretboard' }],
+    ]);
+  });
+
+  it.each(['position-to-note', 'note-to-position'] as const)(
+    '%sの最初の回答で送り、もう一方の音名モードでも再送しない',
+    async (quizType) => {
+      const { trackNoteQuizAttempt } = await import('./analytics');
+      const gtag = vi.fn();
+      vi.stubGlobal('window', { gtag });
+      trackNoteQuizAttempt(quizType);
+      expect(gtag.mock.calls).toEqual([
+        ['event', 'fretboard_quiz_start', { tool_name: 'fretboard' }],
+      ]);
+      trackNoteQuizAttempt('position-to-note');
+      trackNoteQuizAttempt('note-to-position');
+      expect(gtag).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each<QuizType>([
+    'interval', 'chordtone', 'progression', 'guidetone', 'keyfunc', 'ear', 'course-triad',
+  ])('%sの回答では送らず、その後の音名回答は数える', async (quizType) => {
+    const { trackNoteQuizAttempt } = await import('./analytics');
+    const gtag = vi.fn();
+    vi.stubGlobal('window', { gtag });
+    trackNoteQuizAttempt(quizType);
+    expect(gtag).not.toHaveBeenCalled();
+    trackNoteQuizAttempt('position-to-note');
+    expect(gtag.mock.calls).toEqual([
+      ['event', 'fretboard_quiz_start', { tool_name: 'fretboard' }],
+    ]);
+  });
+
+  it('gtag読込前も既存キューに初回だけ追加する', async () => {
+    const { trackOnce } = await import('./analytics');
+    vi.stubGlobal('window', { dataLayer: ['existing'] });
+    trackOnce('ear_training_start', { tool_name: 'fretboard' });
+    trackOnce('ear_training_start', { tool_name: 'fretboard' });
+    expect(window.dataLayer).toHaveLength(2);
+    expect(window.dataLayer![0]).toBe('existing');
+    expect(Object.prototype.toString.call(window.dataLayer![1])).toBe('[object Arguments]');
+    expect(Array.from(window.dataLayer![1] as IArguments)).toEqual([
+      'event', 'ear_training_start', { tool_name: 'fretboard' },
+    ]);
+  });
+
+  it('送信が失敗しても例外を出さず、同じイベントを再試行しない', async () => {
+    const { trackOnce } = await import('./analytics');
+    const gtag = vi.fn(() => { throw new Error('blocked'); });
+    vi.stubGlobal('window', { gtag });
+    expect(() => trackOnce('ear_training_start', { tool_name: 'fretboard' })).not.toThrow();
+    expect(() => trackOnce('ear_training_start', { tool_name: 'fretboard' })).not.toThrow();
+    expect(gtag).toHaveBeenCalledTimes(1);
+  });
+
+  it('windowがないときは送信済みにしない', async () => {
+    const { trackOnce } = await import('./analytics');
+    vi.stubGlobal('window', undefined);
+    expect(() => trackOnce('ear_training_start', { tool_name: 'fretboard' })).not.toThrow();
+    const gtag = vi.fn();
+    vi.stubGlobal('window', { gtag });
+    trackOnce('ear_training_start', { tool_name: 'fretboard' });
+    expect(gtag.mock.calls).toEqual([['event', 'ear_training_start', { tool_name: 'fretboard' }]]);
+  });
 });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playChord, playMidi } from '../data/audio';
+import { trackOnce } from '../data/analytics';
 import { getMidiAt, getNoteIndex, getNoteNames } from '../data/fretboard';
 import {
   generateEarPhrase, transposeEarPhrase, judgeEarPhrase, getPhraseDegreeLabels,
@@ -162,6 +163,7 @@ export function EarPhraseQuiz({
   const judge = useCallback((submitted: number[]) => {
     if (!question || judged.current || submitted.length !== question.midis.length) return;
     judged.current = true;
+    trackOnce('ear_training_start', { tool_name: 'fretboard' });
     const ok = judgeEarPhrase(question.midis, submitted, allowOctave);
     const detail: PhraseSkillAttempt = {
       level, hintLevel, playCount: listens.current, key: question.key,
