@@ -33,7 +33,8 @@ describe('ear training discovery without JavaScript', () => {
       const section = html.match(/<div id="root"><\/div>\s*(<section[\s\S]*?<\/section>)/)?.[1];
       expect(section).toBeDefined();
       expect([...section!.matchAll(/<h1\b/g)]).toHaveLength(1);
-      const body = [...section!.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((match) => match[1]).join(' ');
+      // 字数は本文だけで数える（リンクのタグと URL は数えない）
+      const body = [...section!.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((match) => match[1].replace(/<[^>]+>/g, '')).join(' ');
       const length = language === 'ja' ? body.replace(/\s/g, '').length : body.split(/\s+/).length;
       expect(length).toBeGreaterThanOrEqual(300);
       expect(length).toBeLessThanOrEqual(500);
