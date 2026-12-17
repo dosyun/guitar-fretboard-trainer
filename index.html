@@ -50,6 +50,8 @@
       .fretboard-intro { max-width: 48rem; margin: 2rem auto; padding: 1.5rem; background: var(--surface, #1b1813); border: 1px solid var(--hair, #322c22); border-radius: 0.75rem; }
       .fretboard-intro h1 { margin: 0 0 1.5rem; font-size: 1.5rem; line-height: 1.4; }
       .fretboard-intro p { margin: 1rem 0 0; line-height: 1.8; }
+      .fretboard-intro p a { color: var(--accent, #ffb02e); text-decoration: underline; text-underline-offset: 3px; }
+      .fretboard-intro p a:hover { text-decoration-thickness: 2px; }
       @media (max-width: 52rem) { .fretboard-intro { margin: 1.5rem 1rem; } }
       /* 1024px 未満は下部に固定ナビがあるため、最後の行が隠れないよう余白を取る */
       @media (max-width: 63.99rem) { .fretboard-intro { margin-bottom: calc(6rem + env(safe-area-inset-bottom)); } }
