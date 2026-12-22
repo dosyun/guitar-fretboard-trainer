@@ -64,7 +64,7 @@ export function SettingsPanel({ accidental, maxFret, goalLabel, onChangeGoal, on
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 text-sm">
       <div className="space-y-2">
-        <h1 className="text-xl font-semibold tracking-tight text-ink">練習の設定</h1>
+        <h2 className="text-xl font-semibold tracking-tight text-ink">練習の設定</h2>
         <p className="text-sm leading-relaxed text-dim">自分のペースに合わせて、回答方法や指板の表示を調整できます。</p>
       </div>
       <section className="grid gap-6 rounded-2xl border border-hair border-t-case-edge bg-surface p-3 sm:grid-cols-2 sm:p-6">

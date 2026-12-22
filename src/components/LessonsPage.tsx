@@ -86,7 +86,7 @@ export function LessonsPage({ onGoto, openLessonId, onConsumeOpen }: LessonsPage
             <span className="font-mono tabular-nums text-ink">{done}</span>/{LESSONS.length} 完了
           </span>
         </div>
-        <h1 className="text-xl font-semibold tracking-tight text-ink">音楽理論のレッスン</h1>
+        <h2 className="text-xl font-semibold tracking-tight text-ink">音楽理論のレッスン</h2>
         <div className="h-2 bg-panel overflow-hidden">
           <div
             className="h-full"

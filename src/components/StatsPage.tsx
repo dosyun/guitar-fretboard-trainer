@@ -55,7 +55,7 @@ export function StatsPage({ maxFret, accidental, onDrill, onDrillString, onDrill
       </div>
 
       <div className="space-y-4">
-        <h1 className="text-xl font-semibold tracking-tight text-ink">成績と弱点</h1>
+        <h2 className="text-xl font-semibold tracking-tight text-ink">成績と弱点</h2>
         <p className="text-sm leading-relaxed text-dim">正答率と反応時間を、指板の場所ごと・度数ごとに集計しています。</p>
       </div>
 

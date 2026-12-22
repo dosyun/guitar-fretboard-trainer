@@ -556,7 +556,7 @@ function App() {
       <main className="flex-1 flex flex-col gap-4 px-4 pt-6 pb-24 sm:gap-6 sm:px-8 lg:pb-8 w-full min-w-0">
         {((view === 'practice' && !activeStage) || (view === 'theory' && theoryTab !== 'learn')) && (
           <div className={view === 'practice' && practiceMode === 'basic' && started ? 'sr-only' : 'space-y-2'}>
-            <h1 className="text-xl font-semibold text-ink">{VIEW_HEADINGS[view].title}</h1>
+            <h2 className="text-xl font-semibold text-ink">{VIEW_HEADINGS[view].title}</h2>
             {!(view === 'practice' && practiceMode === 'basic' && started) && (
               <p className="text-sm text-dim text-pretty">{VIEW_HEADINGS[view].description}</p>
             )}

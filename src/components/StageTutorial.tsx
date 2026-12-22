@@ -176,7 +176,7 @@ export function StageTutorial({ stage, accidental, onClose, onNext, onLearn }: S
     <section className="min-w-0 space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-ink text-balance">{stage.title}</h1>
+          <h2 className="text-xl font-semibold text-ink text-balance">{stage.title}</h2>
           <p className="mt-2 text-sm text-dim">{stepLabel}</p>
         </div>
         <button type="button" className={textButton} onClick={onClose}>学習マップへ戻る</button>

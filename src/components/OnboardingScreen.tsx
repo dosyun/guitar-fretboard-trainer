@@ -15,7 +15,7 @@ export function OnboardingScreen({ onDone }: OnboardingScreenProps) {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8">
       <div className="space-y-2">
-        <h1 className="text-xl font-semibold tracking-tight text-ink text-balance">ギターの指板を覚える練習アプリ</h1>
+        <h2 className="text-xl font-semibold tracking-tight text-ink text-balance">ギターの指板を覚える練習アプリ</h2>
         <p className="text-dim text-sm leading-relaxed text-pretty">音名や度数のクイズで、弱点を見つけながら指板を覚えます。まず目的を選ぶと、最初の練習をすすめます。</p>
       </div>
 

@@ -104,7 +104,7 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
           </div>
           <div className="flex flex-col justify-center gap-4 sm:p-2">
             <div className="space-y-1">
-              <h1 id="daily-title" className="text-xl font-semibold text-ink">今日の練習</h1>
+              <h2 id="daily-title" className="text-xl font-semibold text-ink">今日の練習</h2>
               <p className="text-sm text-dim">{`位置→音名を${dailyLength}問。間違えやすい場所と反応が遅い場所から先に出題します。`}</p>
             </div>
             <div className="space-y-2">
