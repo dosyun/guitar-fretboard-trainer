@@ -69,7 +69,7 @@ export function VoicingDiagram({
         selected ? 'bg-accent-soft border-accent' : onClick ? 'cursor-pointer border-transparent hover:bg-panel' : 'border-transparent'
       }`}
     >
-      <div className="text-base font-semibold text-ink mb-1">{voicing.label}</div>
+      {voicing.label && <div className="text-base font-semibold text-ink mb-1">{voicing.label}</div>}
 
       <svg viewBox={`0 0 ${totalWidth} ${totalHeight}`} className="w-full h-auto">
         {/* フレット番号 */}

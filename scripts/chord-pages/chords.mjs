@@ -11,6 +11,7 @@ import { F_SHARP_MINOR } from './f-sharp-minor.mjs';
 import { AM } from './am.mjs';
 import { DM } from './dm.mjs';
 import { EM } from './em.mjs';
+import { SEVENTHS } from './sevenths.mjs';
 
 export const CHORDS = [
   {
@@ -250,4 +251,5 @@ export const CHORDS = [
   EM,
   BM,
   F_SHARP_MINOR,
+  ...SEVENTHS,
 ];

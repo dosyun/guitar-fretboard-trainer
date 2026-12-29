@@ -7,7 +7,7 @@ type Fret = number | 'x';
 interface Form { id: string; frets: Fret[] }
 interface Chord { slug: string; name: string; tones: { name: string; degree: string }[]; forms: Form[]; related: { name: string; frets: Fret[] }[] }
 
-const SLUGS = ['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor'];
+const SLUGS = ['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor', 'c7', 'g7', 'd7', 'a7', 'e7', 'b7', 'cmaj7', 'am7'];
 
 const load = async () => ({
   data: await import(pathToFileURL(resolve('scripts/chord-pages/chords.mjs')).href) as { CHORDS: Chord[] },
@@ -66,6 +66,14 @@ const EXPECTED: Record<string, string> = {
   'dm Dm7': '- - D A C F',
   'em Em7': 'E B E G D E',
   'em Em(add9)': 'E B E G B F♯',
+  'c7 open': '- C E B♭ C E',
+  'g7 open': 'G B D G B F',
+  'd7 open': '- - D A C F♯',
+  'a7 open': '- A E G C♯ E',
+  'e7 open': 'E B D G♯ B E',
+  'b7 open': '- B D♯ A B F♯',
+  'cmaj7 open': '- C E G B E',
+  'am7 open': '- A E G C E',
 };
 
 describe('chord pages (/fretboard/chords/<slug>/)', () => {
@@ -96,6 +104,20 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
       expect(study?.frets).toEqual(chord.forms[0].frets);
       expect(study?.tones).toEqual(chord.tones.map((tone) => tone.name));
     }
+  });
+
+  it('distinguishes theoretical seventh tones from the fifth omitted in the C7 voicing', async () => {
+    const { data, generator } = await load();
+    const sevenths = data.CHORDS.slice(12);
+    expect(sevenths).toHaveLength(8);
+    for (const chord of sevenths) expect(chord.tones).toHaveLength(4);
+    const c7 = sevenths.find((chord) => chord.slug === 'c7')!;
+    expect(c7.tones.map((tone) => tone.name)).toEqual(['C', 'E', 'G', 'B♭']);
+    expect(c7.forms[0].frets).toEqual(['x', 3, 2, 3, 1, 0]);
+    const html = generator.renderChordPages().find((page) => page.slug === 'c7')!.html;
+    expect(html).toContain('5度の G を省略');
+    expect(html).not.toContain('A♯');
+    expect(html).toContain('実際に鳴る音の種類は C・E・B♭ の3種類');
   });
 
   it('committed HTML matches the generator output', async () => {
@@ -131,7 +153,7 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
 
   it('shows the correct major or minor quality and semitones for every chord', async () => {
     const { data, generator } = await load();
-    const semitones: Record<string, number> = { R: 0, '♭3': 3, 3: 4, 5: 7 };
+    const semitones: Record<string, number> = { R: 0, '♭3': 3, 3: 4, 5: 7, '♭7': 10, 7: 11 };
     const minorRoots: Record<string, string> = { am: 'A', dm: 'D', em: 'E', bm: 'B', 'f-sharp-minor': 'F♯' };
     for (const chord of data.CHORDS) {
       const rootPc = PC[chord.tones[0].name];
@@ -141,7 +163,11 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
       }
     }
     for (const { slug, html } of generator.renderChordPages()) {
-      if (minorRoots[slug]) {
+      if (['c7', 'g7', 'd7', 'a7', 'e7', 'b7', 'cmaj7', 'am7'].includes(slug)) {
+        expect(html).toContain('の4つの音でできています。');
+        const seventh = slug === 'cmaj7' ? '長7度' : '短7度';
+        expect(html).toContain(`<td>${seventh}</td>`);
+      } else if (minorRoots[slug]) {
         expect(html).toContain(`（${minorRoots[slug]}マイナー）`);
         expect(html).toMatch(/<td>短3度<\/td><td class="num">3<\/td>/);
         expect(html).not.toContain(`${slug[0].toUpperCase()}mメジャー`);
@@ -165,7 +191,7 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
       expect(switcher).toContain(`<span aria-current="page">${chord.name}</span>`);
     }
     const guide = readFileSync(resolve('guides/memorize-fretboard/index.html'), 'utf8');
-    for (const slug of SLUGS) expect(guide).toContain(`href="/fretboard/chords/${slug}/"`);
+    for (const slug of SLUGS.slice(0, 12)) expect(guide).toContain(`href="/fretboard/chords/${slug}/"`);
   });
 
   it('describes Em with six sounding strings and no muted-string instructions', async () => {

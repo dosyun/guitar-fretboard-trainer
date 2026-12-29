@@ -1,4 +1,5 @@
 import { CHORD_STUDIES } from '../data/chordStudy';
+import type { PracticalDrill } from '../data/practicalDrills';
 import type { ReactNode } from 'react';
 import { Segmented } from 'antd';
 import { getOverallStats, getNoteRecognitionMetrics, getStreak } from '../data/practiceStore';
@@ -25,6 +26,7 @@ interface HomePageProps {
   onDailyLengthChange: (n: number) => void;
   onStartDaily: () => void;
   onStartPractice: () => void;
+  onStartDrill: (drill: PracticalDrill) => void;
   onStartPhase: (p: Phase) => void;
   onOpenStats: () => void;
   onShowHelp: () => void;
@@ -61,7 +63,7 @@ function NextRow({ label, children, actions }: { label: ReactNode; children: Rea
   );
 }
 
-export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, onDailyLengthChange, onStartDaily, onStartPractice, onStartPhase, onOpenStats, onShowHelp, onLearn, onStartCourse }: HomePageProps) {
+export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, onDailyLengthChange, onStartDaily, onStartPractice, onStartDrill, onStartPhase, onOpenStats, onShowHelp, onLearn, onStartCourse }: HomePageProps) {
   const metrics = getNoteRecognitionMetrics();
   const streak = getStreak();
   const overall = getOverallStats();
@@ -150,13 +152,30 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
             </NextRow>
           )}
           {currentLanguageUrl() === '/fretboard/' && (
-            <NextRow label="コードの押さえ方">
-              <div className="grid grid-cols-4 gap-2 md:grid-cols-6">
-                {CHORD_STUDIES.map(({ slug, name }) => (
-                  <a key={slug} href={`/fretboard/chords/${slug}/`} className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-lg border border-hair bg-panel px-3 font-mono font-semibold text-ink hover:border-dim">{name}</a>
-                ))}
-              </div>
-            </NextRow>
+            <>
+              {([
+                { drill: 'changes', title: 'コードチェンジ', guide: 'chord-changes', text: '4拍ごとに2つのコードを交互に弾きます。' },
+                { drill: 'pentatonic', title: 'ペンタトニック', guide: 'pentatonic', text: '指板で5つの音を探し、ルートの位置を覚えます。' },
+              ] as const).map(({ drill, title, guide, text }) => (
+                <NextRow key={drill} label={title} actions={
+                  <>
+                    <button onClick={() => onStartDrill(drill)} className="min-h-12 rounded-lg border border-hair bg-panel px-4 text-sm font-semibold text-ink hover:border-dim">{`${title}を練習`}</button>
+                    <a href={`/fretboard/guides/${guide}/`} className="inline-flex min-h-12 items-center text-sm text-dim underline underline-offset-4 hover:text-ink" aria-label={`${title}の手順を読む`}>手順を読む</a>
+                  </>
+                }>
+                  <p className="text-sm text-ink">{text}</p>
+                </NextRow>
+              ))}
+              {[3, 4].map((size) => (
+                <NextRow key={size} label={size === 3 ? 'コードの押さえ方' : 'セブンスコード'}>
+                  <div className="grid grid-cols-4 gap-2 xl:grid-cols-8">
+                    {CHORD_STUDIES.filter((chord) => chord.tones.length === size).map(({ slug, name }) => (
+                      <a key={slug} href={`/fretboard/chords/${slug}/`} className="inline-flex min-h-12 items-center justify-center rounded-lg border border-hair bg-panel font-mono text-sm font-semibold text-ink hover:border-dim">{name}</a>
+                    ))}
+                  </div>
+                </NextRow>
+              ))}
+            </>
           )}
           {hasData ? (
             worst && (

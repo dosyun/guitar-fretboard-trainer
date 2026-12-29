@@ -73,7 +73,11 @@ export function validateChord(chord) {
       }
     }
     for (const tone of chord.tones) {
-      if (!sounds.some((s) => s && s.name === tone.name)) throw new Error(`${label}: ${tone.name} is missing`);
+      const present = sounds.some((s) => s && s.name === tone.name);
+      const omitted = form.omittedDegrees?.includes(tone.degree) ?? false;
+      if (omitted && tone.degree !== '5') throw new Error(`${label}: only the fifth may be omitted`);
+      if (!present && !omitted) throw new Error(`${label}: ${tone.name} is missing`);
+      if (present && omitted) throw new Error(`${label}: ${tone.name} is marked omitted but sounds`);
     }
   }
   for (const related of chord.related) {
@@ -241,6 +245,17 @@ const OPEN_NOTES = [
 ];
 
 function renderRelated(chord) {
+  if (chord.comparisonLinks) {
+    return `
+        <h2>比較するコード</h2>
+        <p>上の押さえ替えで変わる弦を確認したら、それぞれの図と弦ごとの音を見比べます。</p>
+        <ul>${chord.comparisonLinks.map((slug) => {
+          const other = CHORDS.find((item) => item.slug === slug);
+          if (!other) throw new Error(`Unknown comparison: ${slug}`);
+          return `<li><a href="/fretboard/chords/${slug}/">${other.name}の押さえ方と構成音</a></li>`;
+        }).join('')}</ul>
+`;
+  }
   const rows = chord.related.map((related) => {
     const base = chord.forms.find((f) => f.id === related.base);
     const [change] = changesOf(base.frets, related.frets);
@@ -267,7 +282,7 @@ function renderPage(chord) {
   const url = `${SITE}/fretboard/chords/${chord.slug}/`;
   const others = CHORDS.filter((c) => c.slug !== chord.slug);
   const first = chord.forms[0];
-  const quality = chord.tones.some((tone) => tone.degree === '♭3') ? 'マイナー' : 'メジャー';
+  const quality = chord.quality ?? (chord.tones.some((tone) => tone.degree === '♭3') ? 'マイナー' : 'メジャー');
   const toolUrl = `/fretboard/?chord=${chord.slug}`;
   const firstSounds = soundsOf(first.frets, chord.tones, first.id);
   const toneRows = chord.tones.map((tone) => {
@@ -359,11 +374,14 @@ function renderPage(chord) {
       p { margin: 0 0 16px; }
       ol, ul { margin: 0 0 16px; padding-left: 1.5em; }
       li + li { margin-top: 8px; }
-      .chord-switch { display: grid; grid-template-columns: repeat(6, 1fr); align-items: center; gap: 8px; margin: 0 0 16px; font-size: 14px; color: var(--dim); }
+      .chord-switch { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; gap: 8px; margin: 0 0 16px; font-size: 14px; color: var(--dim); }
       .chord-switch a, .chord-switch span[aria-current] { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; border: 1px solid var(--hair); border-radius: 8px; font-weight: 600; text-decoration: none; }
-      @media (max-width: 28rem) { .chord-switch { grid-template-columns: repeat(4, 1fr); } }
+      @media (max-width: 28rem) { .chord-switch { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+      @media (max-width: 21rem) { .chord-switch { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
       .chord-switch a { background: var(--panel); color: var(--ink); }
       .chord-switch span[aria-current] { border-color: var(--accent); color: var(--accent); }
+      .chord-picker { margin: 16px 0; border-block: 1px solid var(--hair); }
+      .chord-picker summary { min-height: 48px; align-content: center; cursor: pointer; }
       .quick-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
       .quick-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 8px; background: var(--panel); color: var(--ink); text-decoration: none; }
       a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -421,10 +439,13 @@ function renderPage(chord) {
       </nav>
       <article>
         <h1>${escapeHtml(chord.h1)}</h1>
+        ${chord.lead.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n        ')}
+        <details class="chord-picker">
+        <summary>コードを選ぶ（${CHORDS.length}件）</summary>
         <nav class="chord-switch" aria-label="コードの押さえ方">
           ${CHORDS.map((c) => (c.slug === chord.slug ? `<span aria-current="page">${c.name}</span>` : `<a href="/fretboard/chords/${c.slug}/">${c.name}</a>`)).join('\n          ')}
         </nav>
-        ${chord.lead.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n        ')}
+        </details>
         <nav class="quick-links" aria-label="このページの案内">
           <a href="#${first.id}">指板図を見る</a>
           <a href="#questions">よくある質問を見る</a>
@@ -432,7 +453,7 @@ function renderPage(chord) {
         <p class="note">各弦で鳴る音名と度数は、押さえるフレットから計算しています。図は上が1弦、下が6弦です。表は太い6弦から順に並んでいるので、図の下から上へ照らし合わせます。図の左端はナット（0フレット）、右端の文字は音名です。丸の中の数字は押さえる指を表します（1 人差し指、2 中指、3 薬指、4 小指、親 親指）。</p>
 
         <h2>${chord.name}コードの構成音</h2>
-        <p>${chord.name}コード（${chord.tones[0].name}${quality}）は、${chord.tones.map((t) => `${t.name}（${t.solfege}）`).join('、')}の3つの音でできています。基準になる音をルートと呼びます。このコードのルートは ${chord.tones[0].name} です。表の「度数」は、ルートからの音の隔たりを表します。</p>
+        <p>${chord.name}コード（${chord.tones[0].name}${quality}）は、${chord.tones.map((t) => `${t.name}（${t.solfege}）`).join('、')}の${chord.tones.length}つの音でできています。基準になる音をルートと呼びます。このコードのルートは ${chord.tones[0].name} です。表の「度数」は、ルートからの音の隔たりを表します。</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>音名</th><th>読み</th><th>度数</th><th>ルートからの半音</th></tr></thead>

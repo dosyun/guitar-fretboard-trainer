@@ -18,6 +18,14 @@ const EXPECTED = [
   { slug: 'em', name: 'Em', midis: [40, 47, 52, 55, 59, 64], notes: ['E', 'B', 'E', 'G', 'B', 'E'], tones: ['E', 'G', 'B'], root: 4 },
   { slug: 'bm', name: 'Bm', midis: [null, 47, 54, 59, 62, 66], notes: [null, 'B', 'F♯', 'B', 'D', 'F♯'], tones: ['B', 'D', 'F♯'], root: 11 },
   { slug: 'f-sharp-minor', name: 'F♯m', midis: [42, 49, 54, 57, 61, 66], notes: ['F♯', 'C♯', 'F♯', 'A', 'C♯', 'F♯'], tones: ['F♯', 'A', 'C♯'], root: 6 },
+  { slug: 'c7', name: 'C7', midis: [null, 48, 52, 58, 60, 64], notes: [null, 'C', 'E', 'B♭', 'C', 'E'], tones: ['C', 'E', 'G', 'B♭'], root: 0 },
+  { slug: 'g7', name: 'G7', midis: [43, 47, 50, 55, 59, 65], notes: ['G', 'B', 'D', 'G', 'B', 'F'], tones: ['G', 'B', 'D', 'F'], root: 7 },
+  { slug: 'd7', name: 'D7', midis: [null, null, 50, 57, 60, 66], notes: [null, null, 'D', 'A', 'C', 'F♯'], tones: ['D', 'F♯', 'A', 'C'], root: 2 },
+  { slug: 'a7', name: 'A7', midis: [null, 45, 52, 55, 61, 64], notes: [null, 'A', 'E', 'G', 'C♯', 'E'], tones: ['A', 'C♯', 'E', 'G'], root: 9 },
+  { slug: 'e7', name: 'E7', midis: [40, 47, 50, 56, 59, 64], notes: ['E', 'B', 'D', 'G♯', 'B', 'E'], tones: ['E', 'G♯', 'B', 'D'], root: 4 },
+  { slug: 'b7', name: 'B7', midis: [null, 47, 51, 57, 59, 66], notes: [null, 'B', 'D♯', 'A', 'B', 'F♯'], tones: ['B', 'D♯', 'F♯', 'A'], root: 11 },
+  { slug: 'cmaj7', name: 'Cmaj7', midis: [null, 48, 52, 55, 59, 64], notes: [null, 'C', 'E', 'G', 'B', 'E'], tones: ['C', 'E', 'G', 'B'], root: 0 },
+  { slug: 'am7', name: 'Am7', midis: [null, 45, 52, 55, 60, 64], notes: [null, 'A', 'E', 'G', 'C', 'E'], tones: ['A', 'C', 'E', 'G'], root: 9 },
 ];
 
 describe('chord study', () => {
@@ -29,11 +37,11 @@ describe('chord study', () => {
     expect(html).toContain('D / F♯ / A');
     expect(html).not.toContain('Gb');
   });
-  it('shows the twelve reference chords in the agreed order', () => {
+  it('shows the twenty reference chords in the agreed order', () => {
     expect(CHORD_STUDIES.map(({ slug, name }) => ({ slug, name })))
       .toEqual(EXPECTED.map(({ slug, name }) => ({ slug, name })));
     expect(findChordStudy(null)).toBeUndefined();
-    expect(findChordStudy('b7')).toBeUndefined();
+    expect(findChordStudy('unknown')).toBeUndefined();
     expect(findChordStudy('Am')).toBeUndefined();
   });
 
@@ -51,7 +59,7 @@ describe('chord study', () => {
     expect(chord.strings.map((string) => string.note)).toEqual(expected.notes);
     expect(chord.tones).toEqual(expected.tones);
     expect(chord.midis).toEqual(expected.midis.filter((midi) => midi !== null));
-    const intervals: Record<string, number> = { R: 0, '♭3': 3, '3': 4, '5': 7 };
+    const intervals: Record<string, number> = { R: 0, '♭3': 3, '3': 4, '5': 7, '♭7': 10, M7: 11 };
     chord.strings.forEach((string, index) => {
       const midi = expected.midis[index];
       if (midi === null) {

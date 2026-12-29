@@ -26,9 +26,11 @@ export default defineConfig(({ mode }) => {
           scaleCMajorEn: resolve('en/scales/c-major/index.html'),
           scaleDorianEn: resolve('en/scales/dorian/index.html'),
           courseJa: resolve('course/index.html'),
+          chordChangesGuideJa: resolve('guides/chord-changes/index.html'),
+          pentatonicGuideJa: resolve('guides/pentatonic/index.html'),
           memorizeGuideJa: resolve('guides/memorize-fretboard/index.html'),
           // コード別の押さえ方（scripts/generate-chord-pages.mjs の生成物）
-          ...Object.fromEntries(['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor'].map((slug) => [`chord_${slug}`, resolve(`chords/${slug}/index.html`)])),
+          ...Object.fromEntries(['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor', 'c7', 'g7', 'd7', 'a7', 'e7', 'b7', 'cmaj7', 'am7'].map((slug) => [`chord_${slug}`, resolve(`chords/${slug}/index.html`)])),
         },
       },
     },
@@ -129,9 +131,10 @@ export default defineConfig(({ mode }) => {
           // 各ディレクトリの専用 HTML に解決し、言語と各機能の URL を保つ。
           // 下の globPatterns ですべての専用 HTML を precache に含める。
           directoryIndex: 'index.html',
-          ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^day$/, /^from$/],
+          ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^day$/, /^from$/, /^chord$/, /^drill$/],
           // フォントも同梱(woff2)なので precache に含まれオフライン対応。外部フォント取得なし。
-          globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest}'],
+          // 日本語版の manifest はプラグインが自動登録する。二重登録で precache が止まらないよう英語版だけを指定。
+          globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}', 'en/manifest.webmanifest'],
         },
       }),
       {

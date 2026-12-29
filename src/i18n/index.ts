@@ -1,3 +1,5 @@
+import { chordChangesEnglish } from './chordChanges';
+import { pentatonicPracticeEnglish } from './pentatonicPractice';
 import { chordStudyEnglish } from './chordStudy';
 import type { ReactNode } from 'react';
 import { uiEnglish } from './ui';
@@ -33,6 +35,8 @@ export function currentLanguageUrl(language = getLanguage()): string {
  * 図の R, m3, P5, ♭3 等は標準の略記。保存データも同じ略記を保つ。
  */
 const en: Record<string, string> = {
+  ...chordChangesEnglish,
+  ...pentatonicPracticeEnglish,
   ...chordStudyEnglish,
   ...lessonEnglish,
   ...referenceEnglish,

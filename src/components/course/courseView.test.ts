@@ -63,11 +63,21 @@ function setup(pathname = '/fretboard/') {
 function home() {
   return renderToStaticMarkup(createElement(HomePage, {
     accidental: 'flat', maxFret: 12, dailyLength: 15, goal: null,
-    onStartGoal: noop, onDailyLengthChange: noop, onStartDaily: noop, onStartPractice: noop,
+    onStartGoal: noop, onDailyLengthChange: noop, onStartDaily: noop, onStartPractice: noop, onStartDrill: noop,
     onStartPhase: noop, onOpenStats: noop, onShowHelp: noop, onLearn: noop, onStartCourse: noop,
   }));
 }
 describe('course presentation', () => {
+  it('links to the practical guides and seventh chord pages on the Japanese home only', () => {
+    setup();
+    const html = home();
+    expect(html).toContain('/fretboard/guides/chord-changes/');
+    expect(html).toContain('/fretboard/guides/pentatonic/');
+    expect(html).toContain('/fretboard/chords/cmaj7/');
+    expect(html.match(/href="\/fretboard\/chords\//g)).toHaveLength(20);
+    setup('/fretboard/en/');
+    expect(home()).not.toContain('/fretboard/guides/');
+  });
   it('shows the next unfinished day on the Japanese home only', () => {
     const values = setup();
     expect(home()).toContain('次は第1回');

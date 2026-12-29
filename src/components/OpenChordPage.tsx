@@ -19,7 +19,7 @@ export function OpenChordPage({ onExplore }: { onExplore?: () => void }) {
     <div className="flex flex-col gap-6 sm:gap-8">
       {onExplore && (
         <button onClick={onExplore} className="min-h-12 self-center rounded-lg border border-hair bg-panel px-4 text-sm text-ink hover:border-dim">
-          基本コードを弦ごとに聴く <span aria-hidden="true">→</span>
+          基本コードとセブンスを弦ごとに聴く <span aria-hidden="true">→</span>
         </button>
       )}
       <div className="rounded-2xl bg-surface border border-hair border-t-case-edge p-3 sm:p-6">

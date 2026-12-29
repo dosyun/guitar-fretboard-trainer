@@ -95,11 +95,14 @@
       p { margin: 0 0 16px; }
       ol, ul { margin: 0 0 16px; padding-left: 1.5em; }
       li + li { margin-top: 8px; }
-      .chord-switch { display: grid; grid-template-columns: repeat(6, 1fr); align-items: center; gap: 8px; margin: 0 0 16px; font-size: 14px; color: var(--dim); }
+      .chord-switch { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; gap: 8px; margin: 0 0 16px; font-size: 14px; color: var(--dim); }
       .chord-switch a, .chord-switch span[aria-current] { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; border: 1px solid var(--hair); border-radius: 8px; font-weight: 600; text-decoration: none; }
-      @media (max-width: 28rem) { .chord-switch { grid-template-columns: repeat(4, 1fr); } }
+      @media (max-width: 28rem) { .chord-switch { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+      @media (max-width: 21rem) { .chord-switch { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
       .chord-switch a { background: var(--panel); color: var(--ink); }
       .chord-switch span[aria-current] { border-color: var(--accent); color: var(--accent); }
+      .chord-picker { margin: 16px 0; border-block: 1px solid var(--hair); }
+      .chord-picker summary { min-height: 48px; align-content: center; cursor: pointer; }
       .quick-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
       .quick-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 8px; background: var(--panel); color: var(--ink); text-decoration: none; }
       a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -157,6 +160,10 @@
       </nav>
       <article>
         <h1>Bmコードの押さえ方：セーハありとセーハなしの2通り</h1>
+        <p>Bmコードは、人差し指で2フレットの1〜5弦をまとめて押さえ（セーハ）、中指で2弦3フレット、薬指で4弦4フレット、小指で3弦4フレットを押さえます。6弦は鳴らしません。構成音は B（シ）、D（レ）、F♯（ファ♯）です。</p>
+        <p>セーハなしで試すなら、5弦も外して1〜4弦を1本ずつ押さえる形があります。3つの構成音はそろいますが、いちばん低い音が B から F♯ に変わるため、最低音も示すと Bm/F♯ と表します。</p>
+        <details class="chord-picker">
+        <summary>コードを選ぶ（20件）</summary>
         <nav class="chord-switch" aria-label="コードの押さえ方">
           <a href="/fretboard/chords/f/">F</a>
           <a href="/fretboard/chords/g/">G</a>
@@ -170,9 +177,16 @@
           <a href="/fretboard/chords/em/">Em</a>
           <span aria-current="page">Bm</span>
           <a href="/fretboard/chords/f-sharp-minor/">F♯m</a>
+          <a href="/fretboard/chords/c7/">C7</a>
+          <a href="/fretboard/chords/g7/">G7</a>
+          <a href="/fretboard/chords/d7/">D7</a>
+          <a href="/fretboard/chords/a7/">A7</a>
+          <a href="/fretboard/chords/e7/">E7</a>
+          <a href="/fretboard/chords/b7/">B7</a>
+          <a href="/fretboard/chords/cmaj7/">Cmaj7</a>
+          <a href="/fretboard/chords/am7/">Am7</a>
         </nav>
-        <p>Bmコードは、人差し指で2フレットの1〜5弦をまとめて押さえ（セーハ）、中指で2弦3フレット、薬指で4弦4フレット、小指で3弦4フレットを押さえます。6弦は鳴らしません。構成音は B（シ）、D（レ）、F♯（ファ♯）です。</p>
-        <p>セーハなしで試すなら、5弦も外して1〜4弦を1本ずつ押さえる形があります。3つの構成音はそろいますが、いちばん低い音が B から F♯ に変わるため、最低音も示すと Bm/F♯ と表します。</p>
+        </details>
         <nav class="quick-links" aria-label="このページの案内">
           <a href="#full-barre">指板図を見る</a>
           <a href="#questions">よくある質問を見る</a>
@@ -380,6 +394,14 @@
           <li><a href="/fretboard/chords/dm/">Dmコードの押さえ方</a></li>
           <li><a href="/fretboard/chords/em/">Emコードの押さえ方</a></li>
           <li><a href="/fretboard/chords/f-sharp-minor/">F♯mコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/c7/">C7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/g7/">G7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/d7/">D7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/a7/">A7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/e7/">E7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/b7/">B7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/cmaj7/">Cmaj7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/am7/">Am7コードの押さえ方</a></li>
           <li><a href="/fretboard/guides/memorize-fretboard/">ギター指板の音の覚え方</a>（開放弦から11段階で音名を覚える）</li>
           <li><a href="/fretboard/?chord=bm">Bmを指板トレーナーで見る</a></li>
         </ul>

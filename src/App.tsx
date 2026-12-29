@@ -19,6 +19,7 @@ import { OnboardingScreen } from './components/OnboardingScreen';
 import { PwaReloadPrompt } from './components/PwaReloadPrompt';
 import { getGoal, isOnboarded, resetOnboarding } from './data/goal';
 import { findChordStudy } from './data/chordStudy';
+import { isPracticalDrill, readPracticalDrill, type PracticalDrill } from './data/practicalDrills';
 import type { Goal } from './data/goal';
 
 // 初期ロードに不要な画面は遅延ロード（理論タブ・成績・専門クイズ）。
@@ -31,6 +32,8 @@ const DiatonicPage = lazy(() => import('./components/DiatonicPage').then((m) => 
 const ArpeggioPage = lazy(() => import('./components/ArpeggioPage').then((m) => ({ default: m.ArpeggioPage })));
 const OpenChordPage = lazy(() => import('./components/OpenChordPage').then((m) => ({ default: m.OpenChordPage })));
 const ChordStudy = lazy(() => import('./components/ChordStudy').then((m) => ({ default: m.ChordStudy })));
+const ChordChangePractice = lazy(() => import('./components/ChordChangePractice').then((m) => ({ default: m.ChordChangePractice })));
+const PentatonicPractice = lazy(() => import('./components/PentatonicPractice').then((m) => ({ default: m.PentatonicPractice })));
 const TriadBuilder = lazy(() => import('./components/TriadBuilder').then((m) => ({ default: m.TriadBuilder })));
 const KeyFunctionQuiz = lazy(() => import('./components/KeyFunctionQuiz').then((m) => ({ default: m.KeyFunctionQuiz })));
 const EarTrainingQuiz = lazy(() => import('./components/EarTrainingQuiz').then((m) => ({ default: m.EarTrainingQuiz })));
@@ -106,7 +109,7 @@ const THEORY_TABS: { key: TheoryTab; label: string }[] = [
   { key: 'arpeggio', label: 'アルペジオ' },
 ];
 
-type PracticeMode = 'basic' | 'chord-tone' | 'progression' | 'triad' | 'key-func' | 'ear' | 'guide';
+type PracticeMode = 'basic' | 'chord-tone' | 'progression' | 'triad' | 'key-func' | 'ear' | 'guide' | PracticalDrill;
 
 // 練習モードを見通しよくグループ化（スマホの横スクロール見切れ対策）
 const PRACTICE_MODE_GROUPS: { label: string; modes: { v: PracticeMode; l: string }[] }[] = [
@@ -115,6 +118,11 @@ const PRACTICE_MODE_GROUPS: { label: string; modes: { v: PracticeMode; l: string
   { label: '進行・実戦', modes: [{ v: 'progression', l: '進行' }, { v: 'guide', l: 'ガイド音' }, { v: 'key-func', l: 'キー機能' }] },
   { label: '耳', modes: [{ v: 'ear', l: '耳トレ' }] },
 ];
+if (currentLanguageUrl() === '/fretboard/') {
+  PRACTICE_MODE_GROUPS.push({ label: 'ギターで弾く', modes: [
+    { v: 'changes', l: 'コードチェンジ' }, { v: 'pentatonic', l: 'ペンタトニック' },
+  ] });
+}
 
 // 遅延ロード後にボタンがDOMへ入った段階で、選択中の項目を帯の中央に寄せる。
 function centerTheoryTab(active: HTMLButtonElement | null) {
@@ -130,11 +138,12 @@ function App() {
   ));
   const [courseDay, setCourseDay] = useState<number | undefined>(initialCourseRoute?.day);
   const [courseSource, setCourseSource] = useState<CourseEntry>(initialCourseRoute?.entry ?? 'direct');
-  const [study, setStudy] = useState(() => window.location.pathname === '/fretboard/'
+  const [initialDrill] = useState(() => readPracticalDrill(window.location.pathname, window.location.search));
+  const [study, setStudy] = useState(() => !initialDrill && window.location.pathname === '/fretboard/'
     ? findChordStudy(new URLSearchParams(window.location.search).get('chord')) : undefined);
   const [view, setView] = useState<AppView>(() =>
     initialCourseRoute ? 'course'
-      : /\/ear-training\/?$/.test(window.location.pathname) ? 'practice' : study ? 'theory' : 'home');
+      : initialDrill || /\/ear-training\/?$/.test(window.location.pathname) ? 'practice' : study ? 'theory' : 'home');
   const [theoryTab, setTheoryTab] = useState<TheoryTab>(study ? 'open' : 'learn');
   const activeStudy = view === 'theory' && theoryTab === 'open' ? study : undefined;
   const [learnOpenId, setLearnOpenId] = useState<string | undefined>(undefined);
@@ -176,7 +185,8 @@ function App() {
   const [challengeLength, setChallengeLength] = useState<number | null>(10);
   const [dailyLength, setDailyLength] = useState(15);
   const [practiceMode, setPracticeMode] = useState<PracticeMode>(() =>
-    /\/ear-training\/?$/.test(window.location.pathname) ? 'ear' : 'basic');
+    initialDrill ?? (/\/ear-training\/?$/.test(window.location.pathname) ? 'ear' : 'basic'));
+  const activeDrill = view === 'practice' && isPracticalDrill(practiceMode) ? practiceMode : undefined;
   const [onboarded, setOnboarded] = useState(isOnboarded());
   const goal = getGoal();
 
@@ -185,6 +195,8 @@ function App() {
     const params = new URLSearchParams(window.location.search);
     if (activeStudy) params.set('chord', activeStudy.slug);
     else params.delete('chord');
+    if (activeDrill) params.set('drill', activeDrill);
+    else params.delete('drill');
     let location: string;
     if (view === 'course') {
       location = courseLocation(home, courseDay, params.toString(), window.location.hash);
@@ -197,7 +209,7 @@ function App() {
     if (window.location.pathname + window.location.search + window.location.hash !== location) {
       window.history.replaceState(window.history.state, '', location);
     }
-  }, [view, practiceMode, courseDay, activeStudy]);
+  }, [view, practiceMode, courseDay, activeStudy, activeDrill]);
 
   const {
     quiz,
@@ -437,6 +449,21 @@ function App() {
     setView(nextView);
   };
 
+  const selectPractice = (mode: PracticeMode) => {
+    if (isPracticalDrill(mode)) {
+      stop();
+      setSessionTarget(null);
+    }
+    setResult(null);
+    setPracticeMode(mode);
+    changeView('practice');
+  };
+
+  const closeDrill = () => {
+    setPracticeMode('basic');
+    changeView('home');
+  };
+
   // 弱点ドリル: 指定した音だけを N問(既定10)・ノート→位置で集中練習（ループを閉じる導線）。
   const handleStartDrill = (note: string | string[], count = 10) => {
     const notes = Array.isArray(note) ? note : [note];
@@ -449,6 +476,7 @@ function App() {
     setSessionKind('challenge');
     setSessionTarget(count);
     session.startSession('free');
+    setPracticeMode('basic');
     setView('practice');
     start('note-to-position', quiz.rootNote, scope, true);
   };
@@ -464,6 +492,7 @@ function App() {
     setSessionKind('challenge');
     setSessionTarget(count);
     session.startSession('free');
+    setPracticeMode('basic');
     setView('practice');
     start('position-to-note', quiz.rootNote, scope, true);
   };
@@ -480,6 +509,7 @@ function App() {
     setSessionKind('challenge');
     setSessionTarget(count);
     session.startSession('free');
+    setPracticeMode('basic');
     setView('practice');
     start('position-to-note', quiz.rootNote, scope, true);
   };
@@ -540,7 +570,7 @@ function App() {
   );
 
   const practiceMenu = (
-    <details open={!(practiceMode === 'basic' && started)} className="group rounded-lg border border-hair">
+    <details key={practiceMode} open={!activeDrill && !(practiceMode === 'basic' && started)} className="group rounded-lg border border-hair">
       <summary className="min-h-12 cursor-pointer list-none px-4 py-3 text-sm text-dim hover:text-ink flex items-center justify-between gap-3">
         <span>練習メニュー · <span className="text-ink">{PRACTICE_MODE_GROUPS.flatMap((group) => group.modes).find((mode) => mode.v === practiceMode)?.l}</span></span>
         <span className="text-xs group-open:rotate-180" aria-hidden="true">▾</span>
@@ -553,7 +583,7 @@ function App() {
               {g.modes.map((m) => (
                 <button
                   key={m.v}
-                  onClick={() => { setPracticeMode(m.v); setResult(null); }}
+                  onClick={() => selectPractice(m.v)}
                   aria-pressed={practiceMode === m.v}
                   className={`min-h-12 px-4 py-3 rounded-lg text-sm border ${
                     practiceMode === m.v
@@ -601,7 +631,7 @@ function App() {
 
       {/* 主ナビは画面下部（モバイルの親指リーチ）。BottomNav は末尾に固定配置 */}
       <main className="flex-1 flex flex-col gap-3 px-3 pt-3 pb-24 sm:gap-6 sm:px-8 sm:pt-6 lg:pb-8 w-full min-w-0">
-        {((view === 'practice' && !activeStage && !result) || (view === 'theory' && theoryTab !== 'learn' && !activeStudy)) && (
+        {((view === 'practice' && !activeStage && !result && !activeDrill) || (view === 'theory' && theoryTab !== 'learn' && !activeStudy)) && (
           <div className={view === 'practice' && practiceMode === 'basic' && started ? 'sr-only' : 'space-y-2'}>
             <h2 className="text-xl font-semibold text-ink">{VIEW_HEADINGS[view].title}</h2>
             {!(view === 'practice' && practiceMode === 'basic' && started) && (
@@ -632,6 +662,7 @@ function App() {
             onDailyLengthChange={setDailyLength}
             onStartDaily={handleStartDaily}
             onStartPractice={() => setView('practice')}
+            onStartDrill={selectPractice}
             onStartPhase={handleStartPhase}
             onOpenStats={() => setView('stats')}
             onShowHelp={() => { setSettingsShowHelp(true); setView('settings'); }}
@@ -731,6 +762,9 @@ function App() {
 
         {/* ===== 練習ビュー ===== */}
         {view === 'practice' && !result && !activeStage && !(practiceMode === 'basic' && started) && practiceMenu}
+
+        {activeDrill === 'changes' && <ChordChangePractice onClose={closeDrill} />}
+        {activeDrill === 'pentatonic' && <PentatonicPractice onClose={closeDrill} />}
 
         {view === 'practice' && practiceMode === 'chord-tone' && (
           <ChordToneQuiz accidental={accidental} maxFret={maxFret} onLearn={goToLearn} />
@@ -1205,7 +1239,7 @@ const NAV_ITEMS: { key: Exclude<AppView, 'course'>; label: string }[] = [
 ];
 
 const VIEW_HEADINGS: Record<Exclude<AppView, 'home' | 'course'>, { label: string; title: string; description: string }> = {
-  practice: { label: 'PRACTICE', title: '指板で確かめる', description: '音名・度数・コード・耳の7種類の練習。1問ごとに反応時間を記録します。' },
+  practice: { label: 'PRACTICE', title: '指板で確かめる', description: '音名や度数のクイズ、耳トレ、ギターで弾く練習を選べます。' },
   theory: { label: 'LEARN & REFERENCE', title: '音楽の仕組みをつかむ', description: 'レッスンで学び、指板で響きと形を確かめる。' },
   stats: { label: 'PROGRESS', title: '練習の成果を見る', description: '正確さと反応時間から、次に練習する場所を見つける。' },
   settings: { label: 'SETTINGS', title: '練習環境を整える', description: '音名の表記、指板の範囲、目標を自分に合わせる。' },
