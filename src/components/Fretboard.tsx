@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { FretMarker } from './FretMarker';
 import { getOpenStringName, getNoteAt, getMidiAt } from '../data/fretboard';
 import { playMidi } from '../data/audio';
@@ -21,13 +21,18 @@ interface FretboardProps {
   onPositionClick?: (pos: FretPosition) => void;
   playOnClick?: boolean;
   scrollContainerRef?: RefObject<HTMLElement | null>;
+  /** スマホではスクロール外の弦名列を使い、SVG 内の弦名を隠す。 */
+  pinnedStringLabels?: boolean;
+  /** 小さな見本では親幅に収め、横スクロール用の最小幅を付けない。 */
+  compact?: boolean;
 }
 
 // レイアウト定数
-const PADDING_LEFT = 40;
+const PADDING_LEFT = 64;
 const PADDING_RIGHT = 15;
-const PADDING_TOP = 22;
-const PADDING_BOTTOM = 12;
+// フレット番号の文字上部と、最下弦のタップ領域を viewBox 内に収める。
+const PADDING_TOP = 34;
+const PADDING_BOTTOM = 20;
 const STRING_SPACING = 22;
 const FRET_WIDTH = 55;
 const NUT_WIDTH = 4;
@@ -37,22 +42,36 @@ const SINGLE_DOTS = [3, 5, 7, 9];
 const DOUBLE_DOT = 12;
 
 /** 横スクロール後も残す、スマホ用の弦名オーバーレイ。 */
-export function PinnedStringLabels() {
+export function PinnedStringLabels({ scrollContainerRef }: { scrollContainerRef?: RefObject<HTMLElement | null> }) {
+  const [height, setHeight] = useState<number>();
+  const totalHeight = PADDING_TOP + STRING_SPACING * 5 + PADDING_BOTTOM;
+  useEffect(() => {
+    const board = scrollContainerRef?.current?.querySelector('svg');
+    if (!board) return;
+    const measure = () => setHeight(board.getBoundingClientRect().height);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(board);
+    return () => observer.disconnect();
+  }, [scrollContainerRef]);
+
   return (
     <svg
-      viewBox={`0 0 ${PADDING_LEFT} ${PADDING_TOP + STRING_SPACING * 5 + PADDING_BOTTOM}`}
-      className="pointer-events-none absolute left-2 top-2 h-[calc(100%-1rem)] w-10 sm:hidden"
+      viewBox={`0 0 40 ${totalHeight}`}
+      className="pointer-events-none absolute left-2 top-2 h-[calc(100%-1rem)] w-auto sm:hidden"
+      style={{ height, aspectRatio: `40 / ${totalHeight}` }}
       preserveAspectRatio="xMinYMid meet"
       aria-hidden="true"
     >
       {Array.from({ length: 6 }, (_, s) => (
         <text
           key={s}
-          x={16}
+          x={14}
           y={PADDING_TOP + STRING_SPACING * (5 - s)}
           textAnchor="middle"
           dominantBaseline="central"
-          fontSize={10}
+          fontSize={12}
           fill={BOARD.stringLabel}
           fontWeight={500}
           style={{ paintOrder: 'stroke', stroke: 'var(--surface)', strokeWidth: 3, strokeLinejoin: 'round' }}
@@ -78,6 +97,8 @@ export function Fretboard({
   onPositionClick,
   playOnClick = true,
   scrollContainerRef,
+  pinnedStringLabels = false,
+  compact = false,
 }: FretboardProps) {
   const totalWidth = PADDING_LEFT + NUT_WIDTH + FRET_WIDTH * maxFret + PADDING_RIGHT;
   const totalHeight = PADDING_TOP + STRING_SPACING * 5 + PADDING_BOTTOM;
@@ -128,7 +149,7 @@ export function Fretboard({
       className="w-full"
       role="group"
       aria-label={onPositionClick ? 'ギター指板（弦とフレットを選んで解答）' : 'ギター指板'}
-      style={{ touchAction: 'manipulation', minWidth: `${maxFret * 50}px` }}
+      style={{ touchAction: 'manipulation', minWidth: compact ? undefined : `${maxFret * 50}px` }}
     >
       {/* 背景 */}
       <rect
@@ -197,7 +218,7 @@ export function Fretboard({
           x={fretX(f) - FRET_WIDTH / 2}
           y={PADDING_TOP - STRING_SPACING / 2 - 6}
           textAnchor="middle"
-          fontSize={9}
+          fontSize={12}
           fill={BOARD.fretNumber}
         >
           {f}
@@ -224,11 +245,12 @@ export function Fretboard({
       {Array.from({ length: 6 }, (_, s) => (
         <text
           key={`sn-${s}`}
-          x={PADDING_LEFT - 24}
+          x={14}
           y={stringY(s)}
+          className={pinnedStringLabels ? 'hidden sm:block' : undefined}
           textAnchor="middle"
           dominantBaseline="central"
-          fontSize={10}
+          fontSize={12}
           fill={BOARD.stringLabel}
           fontWeight={500}
         >

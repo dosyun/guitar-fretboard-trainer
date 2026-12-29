@@ -48,7 +48,9 @@
 
     <title>Guitar Fretboard Trainer — Learn Notes, Intervals & Chord Tones</title>
     <style>
-      body > nav a { display: inline-flex; align-items: center; min-height: 24px; }
+      body > nav a { display: inline-flex; align-items: center; min-height: 48px; }
+      body > nav { padding-top: env(safe-area-inset-top); }
+      body > nav a:first-child { margin-right: auto; font-weight: 600; color: var(--ink); gap: 0.5rem; }
       .fretboard-intro { max-width: 48rem; margin: 2rem auto; padding: 1.5rem; background: var(--surface, #1b1813); border: 1px solid var(--hair, #322c22); border-radius: 0.75rem; }
       .fretboard-intro h1 { margin: 0 0 1.5rem; font-size: 1.5rem; line-height: 1.4; }
       .fretboard-intro p { margin: 1rem 0 0; line-height: 1.8; }
@@ -60,8 +62,8 @@
     </style>
   </head>
   <body>
-    <nav aria-label="Language and guitar tools" class="flex justify-end gap-6 border-b border-hair bg-bg px-6 py-3 text-sm text-dim">
-      <a href="https://guitartoolbox.site/en/">Guitar Toolbox</a>
+    <nav aria-label="Language and guitar tools" class="flex items-center gap-3 border-b border-hair bg-bg px-3 text-sm text-dim sm:gap-6 sm:px-8 lg:pl-56">
+      <a href="https://guitartoolbox.site/en/"><img src="/app-icon.svg" width="28" height="28" class="rounded-lg" alt="">Guitar Toolbox</a>
       <a href="https://guitartoolbox.site/fretboard/" lang="ja" hreflang="ja">Japanese</a>
     </nav>
     <div id="root"></div>

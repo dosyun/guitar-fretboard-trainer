@@ -14,7 +14,6 @@ interface FretboardMapProps {
 }
 
 // レイアウト定数
-const PADDING_TOP = 25;
 const NUT_WIDTH = 4;
 
 const SINGLE_DOTS = [3, 5, 7, 9];
@@ -34,7 +33,10 @@ export function FretboardMap({
   const MARKER_R = isBoth ? 15 : 10;
   const STRING_SPACING = isBoth ? 40 : 24;
   const FRET_WIDTH = isBoth ? 80 : 55;
-  const PADDING_LEFT = isBoth ? 50 : 40;
+  // 弦名、開放弦の丸、ナットを別々の列に置く。
+  const PADDING_LEFT = isBoth ? 74 : 64;
+  // 両表記で弦間が広がっても、フレット番号の上に余白を残す。
+  const PADDING_TOP = STRING_SPACING / 2 + 20;
   const PADDING_RIGHT = 15;
   const FONT_SIZE = isBoth ? 7 : 8;
 
@@ -146,7 +148,7 @@ export function FretboardMap({
       {Array.from({ length: 6 }, (_, s) => (
         <text
           key={`sn-${s}`}
-          x={PADDING_LEFT - 24}
+          x={16}
           y={stringY(s)}
           textAnchor="middle"
           dominantBaseline="central"

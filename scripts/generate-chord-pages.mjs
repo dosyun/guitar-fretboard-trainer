@@ -10,8 +10,8 @@ const SITE = 'https://guitartoolbox.site';
 // 標準チューニングの開放弦（MIDI ノート番号）。[6弦, 5弦, 4弦, 3弦, 2弦, 1弦]
 const OPEN_MIDI = [40, 45, 50, 55, 59, 64];
 const LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const DEGREE_SEMITONES = { R: 0, 2: 2, 9: 2, 3: 4, 4: 5, 5: 7, '♭7': 10, 7: 11 };
-const DEGREE_LABEL = { R: 'ルート', 2: '長2度', 9: '9度', 3: '長3度', 4: '完全4度', 5: '完全5度', '♭7': '短7度', 7: '長7度' };
+const DEGREE_SEMITONES = { R: 0, 2: 2, 9: 2, '♭3': 3, 3: 4, 4: 5, 5: 7, '♭7': 10, 7: 11 };
+const DEGREE_LABEL = { R: 'ルート', 2: '長2度', 9: '9度', '♭3': '短3度', 3: '長3度', 4: '完全4度', 5: '完全5度', '♭7': '短7度', 7: '長7度' };
 const FINGER_LABEL = { 1: '人差し指', 2: '中指', 3: '薬指', 4: '小指', T: '親指' };
 const FINGER_MARK = { 1: '1', 2: '2', 3: '3', 4: '4', T: '親' };
 
@@ -212,13 +212,13 @@ function renderOverview(chord) {
 
 function renderMuted(chord) {
   const form = chord.forms.find((f) => f.frets.includes('x'));
-  if (!form) return '';
+  if (!form) return '\n        <h2>全6本の弦を鳴らす</h2>\n        <p>このページの形には、鳴らさない弦がありません。6弦から1弦まで、すべて鳴らします。</p>\n';
   const rows = form.frets.flatMap((fret, index) => {
     if (fret !== 'x') return [];
     const midi = OPEN_MIDI[index];
     const tone = chord.tones.find((t) => pitchClassOf(t.name) === midi % 12);
     const open = OPEN_NOTES[index];
-    const verdict = tone ? `構成音（${DEGREE_LABEL[tone.degree]}）。鳴ってもコードは${chord.name}のまま、いちばん低い音が${open.solfege}になる` : `${chord.name}の構成音ではない。鳴ると濁るので止める`;
+    const verdict = tone ? `構成音（${DEGREE_LABEL[tone.degree]}）。鳴っても構成音は変わらないが、いちばん低い音が${open.solfege}になる` : `${chord.name}の構成音ではない。この形では鳴らさない`;
     return [`<tr><td>${stringNo(index)}弦</td><td>${escapeHtml(`${open.name}（${open.solfege}）`)}</td><td>${verdict}</td></tr>`];
   });
   return `
@@ -267,6 +267,8 @@ function renderPage(chord) {
   const url = `${SITE}/fretboard/chords/${chord.slug}/`;
   const others = CHORDS.filter((c) => c.slug !== chord.slug);
   const first = chord.forms[0];
+  const quality = chord.tones.some((tone) => tone.degree === '♭3') ? 'マイナー' : 'メジャー';
+  const toolUrl = `/fretboard/?chord=${chord.slug}`;
   const firstSounds = soundsOf(first.frets, chord.tones, first.id);
   const toneRows = chord.tones.map((tone) => {
     const semitones = DEGREE_SEMITONES[tone.degree];
@@ -346,7 +348,7 @@ function renderPage(chord) {
       body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif; font-size: 16px; line-height: 1.8; }
       .guide { max-width: 46rem; margin: 0 auto; padding: 24px 24px 48px; }
       .crumbs { font-size: 12px; color: var(--dim); }
-      .crumbs ol { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+      .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
       .crumbs li + li::before { content: "›"; margin-right: 8px; }
       .guide a { color: var(--accent); text-underline-offset: 3px; }
       .crumbs a { color: var(--dim); }
@@ -357,9 +359,14 @@ function renderPage(chord) {
       p { margin: 0 0 16px; }
       ol, ul { margin: 0 0 16px; padding-left: 1.5em; }
       li + li { margin-top: 8px; }
-      .chord-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; font-size: 14px; color: var(--dim); }
+      .chord-switch { display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; gap: 8px; margin: 0 0 16px; font-size: 14px; color: var(--dim); }
       .chord-switch a, .chord-switch span[aria-current] { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; border: 1px solid var(--hair); border-radius: 8px; font-weight: 600; text-decoration: none; }
+      @media (max-width: 28rem) { .chord-switch { grid-template-columns: repeat(4, 1fr); } }
+      .chord-switch a { background: var(--panel); color: var(--ink); }
       .chord-switch span[aria-current] { border-color: var(--accent); color: var(--accent); }
+      .quick-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+      .quick-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 8px; background: var(--panel); color: var(--ink); text-decoration: none; }
+      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
       .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0; }
       .cta a.button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none; }
       .cta span { font-size: 14px; color: var(--dim); }
@@ -373,7 +380,7 @@ function renderPage(chord) {
       td.root { color: var(--accent); font-weight: 600; }
       .reading { display: block; font-size: 12px; font-weight: 400; color: var(--dim); }
       .note { font-size: 14px; color: var(--dim); }
-      .form { margin-top: 24px; }
+      .form { margin-top: 24px; scroll-margin-top: 24px; }
       .diagram { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 0 12px; padding: 8px 0; background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; }
       .diagram text { font-size: 14px; dominant-baseline: central; text-anchor: middle; }
       .diagram .dg-string { stroke: var(--dim); }
@@ -418,10 +425,14 @@ function renderPage(chord) {
           ${CHORDS.map((c) => (c.slug === chord.slug ? `<span aria-current="page">${c.name}</span>` : `<a href="/fretboard/chords/${c.slug}/">${c.name}</a>`)).join('\n          ')}
         </nav>
         ${chord.lead.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n        ')}
+        <nav class="quick-links" aria-label="このページの案内">
+          <a href="#${first.id}">指板図を見る</a>
+          <a href="#questions">よくある質問を見る</a>
+        </nav>
         <p class="note">各弦で鳴る音名と度数は、押さえるフレットから計算しています。指板図は上が1弦、左端がナット（0フレット）で、丸の中の数字は押さえる指（1 人差し指・2 中指・3 薬指・4 小指・親 親指）、右端の文字はその弦で鳴る音です。</p>
 
         <h2>${chord.name}コードの構成音</h2>
-        <p>${chord.name}コード（${chord.name}メジャー）は、${chord.tones.map((t) => `${t.name}（${t.solfege}）`).join('・')}の3つの音でできています。ギターではこの3つを6本の弦に割り振り、同じ音名の音を高さを変えて2回以上鳴らすこともあります。</p>
+        <p>${chord.name}コード（${chord.tones[0].name}${quality}）は、${chord.tones.map((t) => `${t.name}（${t.solfege}）`).join('、')}の3つの音でできています。基準になる音をルートと呼びます。このコードのルートは ${chord.tones[0].name} です。表の「度数」は、ルートからの音の隔たりを表します。</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>音名</th><th>読み</th><th>度数</th><th>ルートからの半音</th></tr></thead>
@@ -439,19 +450,19 @@ ${renderMuted(chord)}
         <p>コードがきれいに鳴らないときは、弦を1本ずつ弾いて、どの弦の音が出ていないかを探します。</p>
         <ol>
           <li>「${escapeHtml(first.name)}」で押さえます。</li>
-          <li>6弦から1弦へ、1本ずつ弾きます。鳴るはずの音は ${escapeHtml(checkSteps)} です（× は音が出ないのが正しい弦）。</li>
+          <li>6弦から1弦へ、1本ずつ弾きます。鳴るはずの音は ${escapeHtml(checkSteps)} です。${first.frets.includes('x') ? '× は鳴らさない弦です。右手で避けるか、左手で軽く触れて音を止めます。' : '全6本の音が出ることを確かめます。'}</li>
           <li>チューナーを使うなら、音名を表示するクロマチックチューナーで、各弦の表示が上の音名と同じかを見ます。</li>
           <li>音が詰まる弦があれば、その弦を押さえている指（表の「指」）を見直します。開放で鳴らす弦が詰まるときは、隣の弦を押さえている指が触れていないかを見ます。</li>
         </ol>
 ${renderRelated(chord)}
         <h2>指板の上で構成音を探す</h2>
-        <p>指板トレーナーの「理論」→「オープン」では、C・D・G など開放弦を使うコードの押さえ方を、音名と度数の表示を切り替えて見られます。押さえる形を覚えたら、どの弦が何の音かを指板の上で確かめると、ほかのコードの形も読みやすくなります。</p>
+        <p>下のリンクを開くと、指板トレーナーの「オープン」に ${chord.name} が選ばれた状態で表示されます。音名と度数の表示を切り替え、どの弦が何の音かを指板の上で確かめられます。</p>
         <div class="cta">
-          <a class="button" href="/fretboard/">指板トレーナーを開く</a>
+          <a class="button" href="${toolUrl}">${chord.name}を指板トレーナーで見る</a>
           <span>無料・ブラウザで使える</span>
         </div>
 
-        <h2>よくある質問</h2>
+        <h2 id="questions">よくある質問</h2>
         <dl>
           ${chord.faq.map((item) => `<dt>${escapeHtml(item.q)}</dt>\n          <dd>${escapeHtml(item.a)}</dd>`).join('\n          ')}
         </dl>
@@ -462,7 +473,7 @@ ${renderRelated(chord)}
         <ul>
           ${others.map((c) => `<li><a href="/fretboard/chords/${c.slug}/">${c.name}コードの押さえ方</a></li>`).join('\n          ')}
           <li><a href="/fretboard/guides/memorize-fretboard/">ギター指板の音の覚え方</a>（開放弦から11段階で音名を覚える）</li>
-          <li><a href="/fretboard/">指板トレーナーを開く</a></li>
+          <li><a href="${toolUrl}">${chord.name}を指板トレーナーで見る</a></li>
         </ul>
       </section>
     </main>

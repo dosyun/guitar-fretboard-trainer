@@ -1,3 +1,4 @@
+import { CHORD_STUDIES } from '../data/chordStudy';
 import type { ReactNode } from 'react';
 import { Segmented } from 'antd';
 import { getOverallStats, getNoteRecognitionMetrics, getStreak } from '../data/practiceStore';
@@ -81,13 +82,13 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
       {/* 筐体: 今日の練習。読み取りの窓 (習熟度・連続・反応) と、問題数・開始のスイッチ */}
       <section aria-labelledby="daily-title" className="rounded-2xl border border-hair border-t-case-edge bg-surface p-3 sm:p-6">
         <div className="grid gap-3 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="flex flex-col justify-end gap-6 rounded-lg bg-glass p-4 sm:p-6">
-            {/* 窓の主役: 自分の弱点を指板の上に (成績タブのヒートマップと同じ集計)。スマホでは数字だけ。
+          <div className="flex flex-col justify-end gap-3 rounded-lg bg-glass p-3 sm:gap-6 sm:p-6">
+            {/* 窓の主役: 自分の弱点を指板の上に (成績タブのヒートマップと同じ集計)。
                 記録がなくても空の指板を出す (初回に窓の上半分が空かないように)。案内は下の「次にやること」が担う */}
-            <div className="hidden overflow-x-auto sm:block">
-              <FretboardHeatmap maxFret={maxFret} accidental={accidental} emptyHint={false} />
+            <div className="overflow-x-auto">
+              <FretboardHeatmap maxFret={maxFret} accidental={accidental} emptyHint={false} compact />
             </div>
-            <div className="flex flex-wrap items-end gap-x-12 gap-y-6">
+            <div className="flex flex-wrap items-end gap-x-5 gap-y-3 sm:gap-x-12">
             <div>
               <p className="text-xs text-dim">指板習熟度</p>
               <p className="font-mono text-7xl font-medium leading-none text-accent sm:text-8xl">
@@ -95,7 +96,7 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
                 <span className="ml-1 text-xl text-dim">%</span>
               </p>
             </div>
-            <dl className="grid flex-1 grid-cols-3 gap-3 sm:gap-6">
+            <dl className="grid min-w-[11rem] flex-1 grid-cols-3 gap-2 sm:gap-6">
               <Reading label="連続練習" value={String(streak)} unit="日" />
               <Reading label="平均反応" value={hasData ? (overall.avgMs / 1000).toFixed(2) : '—'} unit="秒" />
               <Reading label="回答数" value={String(overall.count)} />
@@ -105,7 +106,7 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
           <div className="flex flex-col justify-center gap-4 sm:p-2">
             <div className="space-y-1">
               <h2 id="daily-title" className="text-xl font-semibold text-ink">今日の練習</h2>
-              <p className="text-sm text-dim">{`位置→音名を${dailyLength}問。間違えやすい場所と反応が遅い場所から先に出題します。`}</p>
+              <p className="text-sm text-dim">{metrics.length ? '苦手な場所を優先して出題します。' : '指板の印を見て音名を答えます。'}</p>
             </div>
             <div className="space-y-2">
               <span className="block text-xs text-dim">今日の問題数</span>
@@ -124,6 +125,20 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
       <section aria-labelledby="next-title">
         <h2 id="next-title" className="text-sm font-semibold text-ink">次にやること</h2>
         <ul className="mt-2 divide-y divide-hair border-y border-hair">
+          {goal && (
+            <NextRow
+              label="あなたの目標"
+              actions={
+                <>
+                  <button onClick={() => onStartGoal(goal)} className="min-h-12 rounded-lg border border-hair bg-panel px-4 py-3 text-sm font-semibold text-ink hover:border-dim">{goal.cta} <span aria-hidden="true">→</span></button>
+                  <button onClick={() => onLearn(goal.lessonId)} className="min-h-12 text-sm text-dim hover:text-ink">この目標を学ぶ <span aria-hidden="true">↗</span></button>
+                </>
+              }
+            >
+              <p className="text-base font-semibold text-ink">{goal.label}</p>
+              <p className="text-sm text-dim">{goal.hint}</p>
+            </NextRow>
+          )}
           {currentLanguageUrl() === '/fretboard/' && (
             <NextRow label="コース" actions={
               <button onClick={() => onStartCourse(getNextDay())} className="min-h-12 text-sm text-dim hover:text-ink">
@@ -132,6 +147,15 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
             }>
               <p className="text-base font-semibold text-ink">{`次は第${getNextDay()}回`}</p>
               <p className="text-sm text-dim">トライアドを演奏で使う、1回約15分の練習です。</p>
+            </NextRow>
+          )}
+          {currentLanguageUrl() === '/fretboard/' && (
+            <NextRow label="コードの押さえ方">
+              <div className="grid grid-cols-4 gap-2 md:grid-cols-7">
+                {CHORD_STUDIES.map(({ slug, name }) => (
+                  <a key={slug} href={`/fretboard/chords/${slug}/`} className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-lg border border-hair bg-panel px-3 font-mono font-semibold text-ink hover:border-dim">{name}</a>
+                ))}
+              </div>
             </NextRow>
           )}
           {hasData ? (
@@ -152,20 +176,6 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
             >
               <p className="text-base font-medium text-ink">まだ練習の記録がありません</p>
               <p className="text-sm text-dim">練習すると、得意な音と苦手な場所がここに見えてきます。</p>
-            </NextRow>
-          )}
-          {goal && (
-            <NextRow
-              label="あなたの目標"
-              actions={
-                <>
-                  <button onClick={() => onStartGoal(goal)} className="min-h-12 rounded-lg border border-hair bg-panel px-4 py-3 text-sm font-semibold text-ink hover:border-dim">{goal.cta} <span aria-hidden="true">→</span></button>
-                  <button onClick={() => onLearn(goal.lessonId)} className="min-h-12 text-sm text-dim hover:text-ink">この目標を学ぶ <span aria-hidden="true">↗</span></button>
-                </>
-              }
-            >
-              <p className="text-base font-semibold text-ink">{goal.label}</p>
-              <p className="text-sm text-dim">{goal.hint}</p>
             </NextRow>
           )}
           <NextRow

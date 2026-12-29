@@ -1,0 +1,54 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ChordStudy } from '../components/ChordStudy';
+import { describe, expect, it } from 'vitest';
+import { CHORD_STUDIES, findChordStudy } from './chordStudy';
+
+// 手で数えた標準調弦の実音。null は鳴らさない弦（6弦から1弦）。
+const EXPECTED = [
+  { slug: 'c', name: 'C', midis: [null, 48, 52, 55, 60, 64], notes: [null, 'C', 'E', 'G', 'C', 'E'], tones: ['C', 'E', 'G'], root: 0 },
+  { slug: 'g', name: 'G', midis: [43, 47, 50, 55, 59, 67], notes: ['G', 'B', 'D', 'G', 'B', 'G'], tones: ['G', 'B', 'D'], root: 7 },
+  { slug: 'd', name: 'D', midis: [null, null, 50, 57, 62, 66], notes: [null, null, 'D', 'A', 'D', 'F♯'], tones: ['D', 'F♯', 'A'], root: 2 },
+  { slug: 'f', name: 'F', midis: [41, 48, 53, 57, 60, 65], notes: ['F', 'C', 'F', 'A', 'C', 'F'], tones: ['F', 'A', 'C'], root: 5 },
+  { slug: 'am', name: 'Am', midis: [null, 45, 52, 57, 60, 64], notes: [null, 'A', 'E', 'A', 'C', 'E'], tones: ['A', 'C', 'E'], root: 9 },
+  { slug: 'dm', name: 'Dm', midis: [null, null, 50, 57, 62, 65], notes: [null, null, 'D', 'A', 'D', 'F'], tones: ['D', 'F', 'A'], root: 2 },
+  { slug: 'em', name: 'Em', midis: [40, 47, 52, 55, 59, 64], notes: ['E', 'B', 'E', 'G', 'B', 'E'], tones: ['E', 'G', 'B'], root: 4 },
+];
+
+describe('chord study', () => {
+  it('keeps the major third of D consistent between the diagram, buttons and guide', () => {
+    const html = renderToStaticMarkup(createElement(ChordStudy, {
+      chord: findChordStudy('d')!, onClose: () => {}, onSelect: () => {},
+    }));
+    expect(html.match(/<svg[\s\S]*?<\/svg>/)?.[0]).toContain('>F♯</text>');
+    expect(html).toContain('D / F♯ / A');
+    expect(html).not.toContain('Gb');
+  });
+  it('shows the seven reference chords in the agreed order', () => {
+    expect(CHORD_STUDIES.map(({ slug, name }) => ({ slug, name })))
+      .toEqual(EXPECTED.map(({ slug, name }) => ({ slug, name })));
+    expect(findChordStudy(null)).toBeUndefined();
+    expect(findChordStudy('b7')).toBeUndefined();
+    expect(findChordStudy('Am')).toBeUndefined();
+  });
+
+  it.each(EXPECTED)('$name matches the hand-counted pitches, notes, intervals, and muted strings', (expected) => {
+    const chord = findChordStudy(expected.slug)!;
+    expect(chord.strings.map((string) => string.number)).toEqual([6, 5, 4, 3, 2, 1]);
+    expect(chord.strings.map((string) => string.midi)).toEqual(expected.midis);
+    expect(chord.strings.map((string) => string.note)).toEqual(expected.notes);
+    expect(chord.tones).toEqual(expected.tones);
+    expect(chord.midis).toEqual(expected.midis.filter((midi) => midi !== null));
+    const intervals: Record<string, number> = { R: 0, '♭3': 3, '3': 4, '5': 7 };
+    chord.strings.forEach((string, index) => {
+      const midi = expected.midis[index];
+      if (midi === null) {
+        expect(string.fret).toBe('x');
+        expect(string.degree).toBeNull();
+      } else {
+        expect(intervals[string.degree!]).toBe((midi - expected.root + 12) % 12);
+        expect(string.fret).toBe(midi - [40, 45, 50, 55, 59, 64][index]);
+      }
+    });
+  });
+});

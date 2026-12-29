@@ -7,6 +7,9 @@ interface VoicingDiagramProps {
   rootNote: NoteName;
   displayMode?: 'note' | 'degree' | 'both';
   absolute?: boolean;
+  /** 譜例と同じ異名同音の表記を使う場合は6弦から順に指定する。 */
+  noteLabels?: readonly (string | null)[];
+  activeString?: number;
   selected?: boolean;
   onClick?: () => void;
 }
@@ -37,7 +40,7 @@ function getNoteName(semitone: number): string {
 }
 
 export function VoicingDiagram({
-  voicing, rootNote, displayMode = 'note', absolute = false, selected, onClick,
+  voicing, rootNote, displayMode = 'note', absolute = false, selected, onClick, noteLabels, activeString,
 }: VoicingDiagramProps) {
   const rootIdx = getNoteIndex(rootNote);
 
@@ -62,8 +65,8 @@ export function VoicingDiagram({
   return (
     <div
       onClick={onClick}
-      className={`flex flex-col items-center cursor-pointer rounded-lg border p-2 transition-colors ${
-        selected ? 'bg-accent-soft border-accent' : 'border-transparent hover:bg-panel'
+      className={`flex flex-col items-center rounded-lg border p-2 ${
+        selected ? 'bg-accent-soft border-accent' : onClick ? 'cursor-pointer border-transparent hover:bg-panel' : 'border-transparent'
       }`}
     >
       <div className="text-base font-semibold text-ink mb-1">{voicing.label}</div>
@@ -97,7 +100,7 @@ export function VoicingDiagram({
           <line key={`string-${i}`}
             x1={PADDING_LEFT + STRING_SPACING * i} y1={PADDING_TOP}
             x2={PADDING_LEFT + STRING_SPACING * i} y2={PADDING_TOP + FRET_SPACING * FRETS}
-            stroke={BOARD.string} strokeWidth={2 + (STRINGS - 1 - i) * 0.6} />
+            stroke={activeString === STRINGS - i ? 'var(--accent)' : BOARD.string} strokeWidth={activeString === STRINGS - i ? 6 : 2 + (STRINGS - 1 - i) * 0.6} />
         ))}
 
         {/* ミュート・開放弦 */}
@@ -128,7 +131,7 @@ export function VoicingDiagram({
           const isRoot = noteAtPos === rootIdx;
           const interval = ((noteAtPos - rootIdx) + 12) % 12;
 
-          const noteName = getNoteName(noteAtPos);
+          const noteName = noteLabels?.[strIdx] ?? getNoteName(noteAtPos);
           const degreeName = DEGREE_LABELS[interval];
 
           return (
@@ -149,7 +152,7 @@ export function VoicingDiagram({
                 </>
               ) : (
                 <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central"
-                  fontSize={18} fill={isRoot ? 'var(--bg)' : 'var(--ink)'} fontWeight={700}
+                  fontSize={noteLabels ? (noteName.length > 1 ? 32 : 40) : 18} fill={isRoot ? 'var(--bg)' : 'var(--ink)'} fontWeight={700}
                   style={{ pointerEvents: 'none', userSelect: 'none' }}>
                   {displayMode === 'degree' ? degreeName : noteName}
                 </text>

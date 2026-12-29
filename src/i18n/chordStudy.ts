@@ -1,0 +1,18 @@
+export const chordStudyEnglish: Record<string, string> = {
+  '{0}の音を確かめる': 'Explore the notes of {0}',
+  '一覧に戻る': 'Back to all chords',
+  '確認するコード': 'Chord to explore',
+  '{0}の指板図。左から6弦、右が1弦です。': 'Fretboard diagram for {0}. String 6 is on the left and string 1 on the right.',
+  '構成音': 'Chord tones',
+  '全体を弾く': 'Play the chord',
+  '音は有効です': 'Sound is on',
+  '音は無効です。音名のみ確認できます。': 'Sound is off. You can still explore the note names.',
+  '各弦を押すと、その音を確認できます。×は鳴らさない弦です。': 'Tap a string to explore its note. × marks a muted string.',
+  '{0}弦': 'String {0}',
+  '鳴らさない': 'Muted',
+  '開放': 'Open',
+  '{0}フレット': 'Fret {0}',
+  '{0}弦：{1}（{2}）': 'String {0}: {1} ({2})',
+  '6弦から順に、図と音名を照らし合わせてください。': 'Start at string 6 and match the diagram to each note name.',
+  '{0}の押さえ方を読む': 'Read how to play {0}',
+};

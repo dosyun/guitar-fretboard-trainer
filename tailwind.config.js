@@ -3,6 +3,9 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      screens: {
+        short: { raw: '(max-width: 639px) and (max-height: 809px)' },
+      },
       // 機材の操作盤トークン (CSS変数経由) — docs/design-system/README.md が正。
       // 既存の gray/blue 等は壊さないよう、衝突しない名前で追加する。
       colors: {

@@ -25,7 +25,7 @@ export function FootSwitch({ label, lamp = 'off', dimmed = false, disabled, aria
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={`min-h-14 min-w-14 flex flex-col items-center justify-center gap-2 rounded-lg border bg-panel px-2 py-2 hover:border-dim active:bg-glass disabled:cursor-default ${
+      className={`min-h-14 short:min-h-12 short:gap-1 short:py-1 min-w-14 flex flex-col items-center justify-center gap-2 rounded-lg border bg-panel px-2 py-2 hover:border-dim active:bg-glass disabled:cursor-default ${
         lamp === 'correct' ? 'border-correct' : lamp === 'wrong' ? 'border-wrong' : 'border-hair'
       }`}
     >

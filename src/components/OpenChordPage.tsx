@@ -7,7 +7,7 @@ import { Segmented } from 'antd';
 
 const CATEGORY_ORDER: OpenChordCategory[] = ['major', 'minor', '7', 'M7', 'm7', 'sus', 'add9'];
 
-export function OpenChordPage() {
+export function OpenChordPage({ onExplore }: { onExplore?: () => void }) {
   const [selectedCategory, setSelectedCategory] = useState<OpenChordCategory | 'all'>('all');
   const [displayMode, setDisplayMode] = useState<'note' | 'degree' | 'both'>('both');
 
@@ -17,6 +17,11 @@ export function OpenChordPage() {
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
+      {onExplore && (
+        <button onClick={onExplore} className="min-h-12 self-center rounded-lg border border-hair bg-panel px-4 text-sm text-ink hover:border-dim">
+          基本の7コードを弦ごとに聴く <span aria-hidden="true">→</span>
+        </button>
+      )}
       <div className="rounded-2xl bg-surface border border-hair border-t-case-edge p-3 sm:p-6">
         {/* カテゴリフィルタ */}
         <div className="flex gap-1.5 flex-wrap justify-center mb-3">

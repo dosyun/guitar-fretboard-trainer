@@ -3,6 +3,9 @@
 // frets: 'x' = 鳴らさない弦、0 = 開放弦。fingers: 1 人差し指 / 2 中指 / 3 薬指 / 4 小指 / 'T' 親指 / 0 開放 / 'x' ミュート。
 // 鳴る音の音名と度数は書かない。generate-chord-pages.mjs がフレットから計算し、tones にない音が出たらビルドを止める。
 // 押さえる場所・指使いの出典は guitartoolbox の docs/site-backlog/specs/2026-10-27-P1-8-chord-pages-prototype.md の「事実と出典」。
+import { AM } from './am.mjs';
+import { DM } from './dm.mjs';
+import { EM } from './em.mjs';
 
 export const CHORDS = [
   {
@@ -234,4 +237,7 @@ export const CHORDS = [
       },
     ],
   },
+  AM,
+  DM,
+  EM,
 ];

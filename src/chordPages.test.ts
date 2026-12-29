@@ -5,7 +5,9 @@ import { pathToFileURL } from 'node:url';
 
 type Fret = number | 'x';
 interface Form { id: string; frets: Fret[] }
-interface Chord { slug: string; name: string; forms: Form[]; related: { name: string; frets: Fret[] }[] }
+interface Chord { slug: string; name: string; tones: { name: string; degree: string }[]; forms: Form[]; related: { name: string; frets: Fret[] }[] }
+
+const SLUGS = ['f', 'g', 'c', 'd', 'am', 'dm', 'em'];
 
 const load = async () => ({
   data: await import(pathToFileURL(resolve('scripts/chord-pages/chords.mjs')).href) as { CHORDS: Chord[] },
@@ -43,6 +45,13 @@ const EXPECTED: Record<string, string> = {
   'd Dsus2': '- - D A D E',
   'd D7': '- - D A C F♯',
   'd DM7': '- - D A C♯ F♯',
+  'am open': '- A E A C E',
+  'dm open': '- - D A D F',
+  'em open': 'E B E G B E',
+  'am Am7': '- A E G C E',
+  'dm Dm7': '- - D A C F',
+  'em Em7': 'E B E G D E',
+  'em Em(add9)': 'E B E G B F♯',
 };
 
 describe('chord pages (/fretboard/chords/<slug>/)', () => {
@@ -66,7 +75,7 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
   it('committed HTML matches the generator output', async () => {
     const { generator } = await load();
     const pages = generator.renderChordPages();
-    expect(pages.map((page) => page.slug)).toEqual(['f', 'g', 'c', 'd']);
+    expect(pages.map((page) => page.slug)).toEqual(SLUGS);
     for (const page of pages) {
       // core.autocrlf で CRLF に変わったチェックアウトでも比べられるよう、改行をそろえる。
       expect(readFileSync(resolve(page.path), 'utf8').replace(/\r\n/g, '\n'), `${page.path} is stale: run node scripts/generate-chord-pages.mjs`).toBe(page.html);
@@ -85,7 +94,7 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
       expect(html).not.toContain('[NEED');
       expect(html).not.toContain('src="/src/');
       expect([...html.matchAll(/<svg class="diagram"/g)].length).toBeGreaterThan(0);
-      for (const other of ['f', 'g', 'c', 'd'].filter((s) => s !== slug)) {
+      for (const other of SLUGS.filter((s) => s !== slug)) {
         expect(html).toContain(`href="/fretboard/chords/${other}/"`);
       }
       for (const match of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
@@ -93,11 +102,59 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
       }
     }
   });
+
+  it('shows the correct major or minor quality and semitones for every chord', async () => {
+    const { data, generator } = await load();
+    const semitones: Record<string, number> = { R: 0, '♭3': 3, 3: 4, 5: 7 };
+    const minorRoots: Record<string, string> = { am: 'A', dm: 'D', em: 'E' };
+    for (const chord of data.CHORDS) {
+      const rootPc = PC[chord.tones[0].name];
+      for (const tone of chord.tones) {
+        expect((PC[tone.name] - rootPc + 12) % 12, `${chord.name} ${tone.name}`)
+          .toBe(semitones[tone.degree]);
+      }
+    }
+    for (const { slug, html } of generator.renderChordPages()) {
+      if (minorRoots[slug]) {
+        expect(html).toContain(`（${minorRoots[slug]}マイナー）`);
+        expect(html).toMatch(/<td>短3度<\/td><td class="num">3<\/td>/);
+        expect(html).not.toContain(`${slug[0].toUpperCase()}mメジャー`);
+      } else {
+        expect(html).toContain(`（${slug.toUpperCase()}メジャー）`);
+        expect(html).toMatch(/<td>長3度<\/td><td class="num">4<\/td>/);
+      }
+    }
+  });
+
+  it('links directly to each first diagram and the matching trainer chord', async () => {
+    const { data, generator } = await load();
+    for (const page of generator.renderChordPages()) {
+      const chord = data.CHORDS.find((item) => item.slug === page.slug)!;
+      expect(page.html).toContain(`href="#${chord.forms[0].id}">指板図を見る</a>`);
+      expect(page.html).toContain(`id="${chord.forms[0].id}"`);
+      expect(page.html).toContain(`class="button" href="/fretboard/?chord=${page.slug}">${chord.name}を指板トレーナーで見る</a>`);
+      const switcher = page.html.match(/<nav class="chord-switch"[\s\S]*?<\/nav>/)?.[0];
+      expect(switcher).toBeDefined();
+      expect([...switcher!.matchAll(/<a /g)]).toHaveLength(6);
+      expect(switcher).toContain(`<span aria-current="page">${chord.name}</span>`);
+    }
+    const guide = readFileSync(resolve('guides/memorize-fretboard/index.html'), 'utf8');
+    for (const slug of ['am', 'dm', 'em']) expect(guide).toContain(`href="/fretboard/chords/${slug}/"`);
+  });
+
+  it('describes Em with six sounding strings and no muted-string instructions', async () => {
+    const { generator } = await load();
+    const em = generator.renderChordPages().find((page) => page.slug === 'em')!.html;
+    expect(em).toContain('このページの形には、鳴らさない弦がありません。');
+    expect(em).toContain('全6本の音が出ることを確かめます。');
+    expect(em).not.toContain('鳴らさない弦を鳴らしてしまったとき');
+    expect(em).not.toContain('× は鳴らさない弦です。');
+  });
 });
 
 describe.runIf(existsSync(resolve('dist/fretboard/index.html')))('built chord pages', () => {
   it('emits every chord page with its canonical URL', () => {
-    for (const slug of ['f', 'g', 'c', 'd']) {
+    for (const slug of SLUGS) {
       const html = readFileSync(resolve('dist/fretboard/chords', slug, 'index.html'), 'utf8');
       expect(html).toContain(`rel="canonical" href="https://guitartoolbox.site/fretboard/chords/${slug}/"`);
       expect(html).toContain('href="/fretboard/favicon.svg"');

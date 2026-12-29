@@ -54,7 +54,7 @@ function Reading({ label, value, unit, lit = false }: { label: ReactNode; value:
   return (
     <div className="min-w-0">
       <dt className="text-xs text-dim truncate">{label}</dt>
-      <dd className={`whitespace-nowrap font-mono text-xl sm:text-3xl leading-tight ${lit ? 'text-accent' : 'text-ink'}`}>
+      <dd className={`whitespace-nowrap font-mono text-lg sm:text-3xl leading-tight ${lit ? 'text-accent' : 'text-ink'}`}>
         {value}
         {unit && <span className="ml-1 text-xs text-dim">{unit}</span>}
       </dd>
@@ -77,12 +77,12 @@ export function PracticeReadout({
 }: PracticeReadoutProps) {
   const bigColor = big == null ? 'text-dim' : feedback === 'wrong' ? 'text-wrong' : 'text-accent';
   return (
-    <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
-      <div className="flex items-center gap-4 rounded-lg bg-glass p-3 sm:gap-6 sm:p-6" role="status" aria-live="polite">
+    <div className="grid gap-3 short:gap-1 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="flex items-center gap-4 rounded-lg bg-glass p-3 short:py-1 sm:gap-6 sm:p-6" role="status" aria-live="polite">
         <span className={`min-w-[1.5ch] shrink-0 text-center font-mono text-7xl font-medium leading-none sm:text-8xl ${bigColor}`}>
           {big ?? '?'}
         </span>
-        <div className="min-w-0 flex-1 space-y-3">
+        <div className="min-w-0 flex-1 space-y-1 short:space-y-0 sm:space-y-3">
           <p className="text-base font-semibold text-ink text-pretty">{prompt}</p>
           {children}
           <ReactionMeter ms={lastMs} />

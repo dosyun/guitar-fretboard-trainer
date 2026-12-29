@@ -12,15 +12,16 @@ interface FretboardHeatmapProps {
   metric?: HeatMetric;
   /** 記録がないとき指板の中央に案内文を重ねる。周りで同じ説明をしている画面では false */
   emptyHint?: boolean;
+  compact?: boolean;
 }
 
 // レイアウト (FretboardMap の非both設定に揃える)
-const PADDING_TOP = 25;
+const PADDING_TOP = 36;
 const NUT_WIDTH = 4;
 const MARKER_R = 10;
 const STRING_SPACING = 24;
 const FRET_WIDTH = 55;
-const PADDING_LEFT = 40;
+const PADDING_LEFT = 64;
 const PADDING_RIGHT = 15;
 
 const SINGLE_DOTS = [3, 5, 7, 9];
@@ -44,7 +45,7 @@ function heat(v: number): { fill: string; opacity: number } {
   return { fill, opacity: 0.35 + 0.55 * clamp01(Math.max(v, 0.18)) };
 }
 
-export function FretboardHeatmap({ maxFret, accidental, metric = 'weakness', emptyHint = true }: FretboardHeatmapProps) {
+export function FretboardHeatmap({ maxFret, accidental, metric = 'weakness', emptyHint = true, compact = false }: FretboardHeatmapProps) {
   const metrics = getNoteRecognitionMetrics();
   const byCell = new Map<string, CellMetrics>();
   metrics.forEach((m) => byCell.set(`${m.pos.string}:${m.pos.fret}`, m));
@@ -61,7 +62,7 @@ export function FretboardHeatmap({ maxFret, accidental, metric = 'weakness', emp
     <svg
       viewBox={`0 0 ${totalWidth} ${totalHeight}`}
       className="w-full"
-      style={{ minWidth: `${maxFret * 50}px` }}
+      style={compact ? undefined : { minWidth: `${maxFret * 50}px` }}
     >
       <rect
         x={PADDING_LEFT}
@@ -103,7 +104,7 @@ export function FretboardHeatmap({ maxFret, accidental, metric = 'weakness', emp
       )}
 
       {Array.from({ length: maxFret }, (_, i) => i + 1).map((f) => (
-        <text key={`fn-${f}`} x={fretX(f) - FRET_WIDTH / 2} y={PADDING_TOP - STRING_SPACING / 2 - 6} textAnchor="middle" fontSize={9} fill={BOARD.fretNumber}>
+        <text key={`fn-${f}`} x={fretX(f) - FRET_WIDTH / 2} y={PADDING_TOP - STRING_SPACING / 2 - 6} textAnchor="middle" fontSize={compact ? 14 : 9} fill={BOARD.fretNumber}>
           {f}
         </text>
       ))}
@@ -113,7 +114,7 @@ export function FretboardHeatmap({ maxFret, accidental, metric = 'weakness', emp
       ))}
 
       {Array.from({ length: 6 }, (_, s) => (
-        <text key={`sn-${s}`} x={PADDING_LEFT - 24} y={stringY(s)} textAnchor="middle" dominantBaseline="central" fontSize={10} fill={BOARD.stringLabel} fontWeight={500}>
+        <text key={`sn-${s}`} x={16} y={stringY(s)} textAnchor="middle" dominantBaseline="central" fontSize={compact ? 14 : 10} fill={BOARD.stringLabel} fontWeight={500}>
           {getOpenStringName(s)}
         </text>
       ))}

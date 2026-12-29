@@ -18,6 +18,7 @@ import { ResultScreen } from './components/ResultScreen';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { PwaReloadPrompt } from './components/PwaReloadPrompt';
 import { getGoal, isOnboarded, resetOnboarding } from './data/goal';
+import { findChordStudy } from './data/chordStudy';
 import type { Goal } from './data/goal';
 
 // 初期ロードに不要な画面は遅延ロード（理論タブ・成績・専門クイズ）。
@@ -29,6 +30,7 @@ const VoicingPage = lazy(() => import('./components/VoicingPage').then((m) => ({
 const DiatonicPage = lazy(() => import('./components/DiatonicPage').then((m) => ({ default: m.DiatonicPage })));
 const ArpeggioPage = lazy(() => import('./components/ArpeggioPage').then((m) => ({ default: m.ArpeggioPage })));
 const OpenChordPage = lazy(() => import('./components/OpenChordPage').then((m) => ({ default: m.OpenChordPage })));
+const ChordStudy = lazy(() => import('./components/ChordStudy').then((m) => ({ default: m.ChordStudy })));
 const TriadBuilder = lazy(() => import('./components/TriadBuilder').then((m) => ({ default: m.TriadBuilder })));
 const KeyFunctionQuiz = lazy(() => import('./components/KeyFunctionQuiz').then((m) => ({ default: m.KeyFunctionQuiz })));
 const EarTrainingQuiz = lazy(() => import('./components/EarTrainingQuiz').then((m) => ({ default: m.EarTrainingQuiz })));
@@ -114,6 +116,13 @@ const PRACTICE_MODE_GROUPS: { label: string; modes: { v: PracticeMode; l: string
   { label: '耳', modes: [{ v: 'ear', l: '耳トレ' }] },
 ];
 
+// 遅延ロード後にボタンがDOMへ入った段階で、選択中の項目を帯の中央に寄せる。
+function centerTheoryTab(active: HTMLButtonElement | null) {
+  const nav = active?.parentElement;
+  if (!active || !nav || nav.scrollWidth <= nav.clientWidth) return;
+  nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+}
+
 function App() {
   const [accidental, setAccidental] = useState<Accidental>('flat');
   const [initialCourseRoute] = useState(() => readCourseRoute(
@@ -121,10 +130,13 @@ function App() {
   ));
   const [courseDay, setCourseDay] = useState<number | undefined>(initialCourseRoute?.day);
   const [courseSource, setCourseSource] = useState<CourseEntry>(initialCourseRoute?.entry ?? 'direct');
+  const [study, setStudy] = useState(() => window.location.pathname === '/fretboard/'
+    ? findChordStudy(new URLSearchParams(window.location.search).get('chord')) : undefined);
   const [view, setView] = useState<AppView>(() =>
     initialCourseRoute ? 'course'
-      : /\/ear-training\/?$/.test(window.location.pathname) ? 'practice' : 'home');
-  const [theoryTab, setTheoryTab] = useState<TheoryTab>('learn');
+      : /\/ear-training\/?$/.test(window.location.pathname) ? 'practice' : study ? 'theory' : 'home');
+  const [theoryTab, setTheoryTab] = useState<TheoryTab>(study ? 'open' : 'learn');
+  const activeStudy = view === 'theory' && theoryTab === 'open' ? study : undefined;
   const [learnOpenId, setLearnOpenId] = useState<string | undefined>(undefined);
   const [activeStage, setActiveStage] = useState<Phase | null>(null);
   const [settingsShowHelp, setSettingsShowHelp] = useState(false);
@@ -138,16 +150,6 @@ function App() {
   const [fretRange, setFretRange] = useState<[number, number]>([0, 12]);
   const [selectedNotes, setSelectedNotes] = useState<string[] | null>(null);
   const fretboardScrollRef = useRef<HTMLDivElement>(null);
-  const theoryNavRef = useRef<HTMLDivElement>(null);
-
-  // 理論サブナビはスマホ幅では横スクロールの1行。レッスンの導線などで切り替わったとき、
-  // 選択中の項目を帯の中央へ寄せる（ページ自体は縦にスクロールさせない）
-  useEffect(() => {
-    const nav = theoryNavRef.current;
-    const active = nav?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return;
-    nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
-  }, [view, theoryTab]);
 
   // CAGED state
   const [cagedSubView, setCagedSubView] = useState<'display' | 'quiz'>('display');
@@ -180,23 +182,22 @@ function App() {
 
   useEffect(() => {
     const home = currentLanguageUrl();
+    const params = new URLSearchParams(window.location.search);
+    if (activeStudy) params.set('chord', activeStudy.slug);
+    else params.delete('chord');
     let location: string;
     if (view === 'course') {
-      location = courseLocation(home, courseDay, window.location.search, window.location.hash);
+      location = courseLocation(home, courseDay, params.toString(), window.location.hash);
     } else {
       const path = view === 'practice' && practiceMode === 'ear' ? home + 'ear-training/' : home;
-      let search = window.location.search;
-      if (/\/course\/?$/.test(window.location.pathname)) {
-        const params = new URLSearchParams(search);
-        params.delete('day');
-        search = params.toString() !== '' ? '?' + params.toString() : '';
-      }
+      if (/\/course\/?$/.test(window.location.pathname)) params.delete('day');
+      const search = params.toString() ? '?' + params.toString() : '';
       location = path + search + window.location.hash;
     }
     if (window.location.pathname + window.location.search + window.location.hash !== location) {
       window.history.replaceState(window.history.state, '', location);
     }
-  }, [view, practiceMode, courseDay]);
+  }, [view, practiceMode, courseDay, activeStudy]);
 
   const {
     quiz,
@@ -485,6 +486,7 @@ function App() {
 
   // 今日の練習: 選んだ問題数(既定15)・位置→音名・弱点優先。Homeから起動。
   const handleStartDaily = () => {
+    setPracticeMode('basic');
     setResult(null);
     resetScore();
     setSessionKind('daily');
@@ -520,7 +522,7 @@ function App() {
   // 画面遷移時はスクロール位置を先頭へ（途中位置で開いて上部が欠けるのを防ぐ）
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [view, practiceMode, theoryTab, result]);
+  }, [view, practiceMode, theoryTab, result, started, onboarded]);
 
   // 練習範囲セレクタ（開始後はアコーディオンに畳んで画面を静かにする）
   const practiceRangeSelector = (
@@ -537,24 +539,69 @@ function App() {
     />
   );
 
+  const practiceMenu = (
+    <details open={!(practiceMode === 'basic' && started)} className="group rounded-lg border border-hair">
+      <summary className="min-h-12 cursor-pointer list-none px-4 py-3 text-sm text-dim hover:text-ink flex items-center justify-between gap-3">
+        <span>練習メニュー · <span className="text-ink">{PRACTICE_MODE_GROUPS.flatMap((group) => group.modes).find((mode) => mode.v === practiceMode)?.l}</span></span>
+        <span className="text-xs group-open:rotate-180" aria-hidden="true">▾</span>
+      </summary>
+      <div className="flex flex-wrap gap-x-6 gap-y-4 border-t border-hair p-4">
+        {PRACTICE_MODE_GROUPS.map((g) => (
+          <div key={g.label} className="flex flex-col gap-2">
+            <span className="text-xs text-dim">{g.label}</span>
+            <div className="flex flex-wrap gap-2">
+              {g.modes.map((m) => (
+                <button
+                  key={m.v}
+                  onClick={() => { setPracticeMode(m.v); setResult(null); }}
+                  aria-pressed={practiceMode === m.v}
+                  className={`min-h-12 px-4 py-3 rounded-lg text-sm border ${
+                    practiceMode === m.v
+                      ? 'bg-accent-soft text-accent border-accent font-medium'
+                      : 'bg-panel text-ink border-hair hover:border-dim'
+                  }`}
+                >
+                  {m.l}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+
+  const modeMenu = (
+    <details open={!started} className="group rounded-lg border border-hair">
+      <summary className="min-h-12 cursor-pointer list-none px-4 py-3 text-sm text-dim hover:text-ink flex items-center justify-between gap-3">
+        <span>出題モード · <span className="text-ink">{quiz.mode === 'position-to-note' ? '位置→音名' : quiz.mode === 'note-to-position' ? '音名→位置' : '度数'}</span></span>
+        <span className="text-xs group-open:rotate-180" aria-hidden="true">▾</span>
+      </summary>
+      <div className="border-t border-hair p-4 space-y-4">
+        <ModeSelector
+          current={quiz.mode}
+          onChange={(mode) => { setMode(mode); resetScore(); restartSession(); }}
+        />
+
+        {quiz.mode === 'interval' && (
+          <RootSelector
+            current={quiz.rootNote}
+            accidental={accidental}
+            onChange={(root) => { setRootNote(root as NoteName); resetScore(); restartSession(); }}
+          />
+        )}
+      </div>
+    </details>
+  );
+
   return (
     <div className="min-h-dvh flex flex-col bg-bg lg:pl-48">
       <PwaReloadPrompt deferReload={view === 'practice' || view === 'course'} />
       <SideNav view={view} onChange={changeView} />
-      <header
-        className="border-b border-hair px-4 py-4 sm:px-8"
-        style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
-          <p className="text-base font-semibold text-ink">
-            Guitar Fretboard Trainer
-          </p>
-        </div>
-      </header>
 
       {/* 主ナビは画面下部（モバイルの親指リーチ）。BottomNav は末尾に固定配置 */}
-      <main className="flex-1 flex flex-col gap-4 px-4 pt-6 pb-24 sm:gap-6 sm:px-8 lg:pb-8 w-full min-w-0">
-        {((view === 'practice' && !activeStage) || (view === 'theory' && theoryTab !== 'learn')) && (
+      <main className="flex-1 flex flex-col gap-3 px-3 pt-3 pb-24 sm:gap-6 sm:px-8 sm:pt-6 lg:pb-8 w-full min-w-0">
+        {((view === 'practice' && !activeStage && !result) || (view === 'theory' && theoryTab !== 'learn' && !activeStudy)) && (
           <div className={view === 'practice' && practiceMode === 'basic' && started ? 'sr-only' : 'space-y-2'}>
             <h2 className="text-xl font-semibold text-ink">{VIEW_HEADINGS[view].title}</h2>
             {!(view === 'practice' && practiceMode === 'basic' && started) && (
@@ -602,10 +649,11 @@ function App() {
         {view === 'theory' && (
           // スマホ幅は8項目を折り返さず横スクロールの1行にする（3行に折れて画面上部を取るため）。
           // 帯を画面端まで広げ、端で切れた項目が見えることで続きがあると分かるようにする
-          <div ref={theoryNavRef} className="relative -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+          <div className="relative -mx-3 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             {THEORY_TABS.map((t) => (
               <button
                 key={t.key}
+                ref={theoryTab === t.key ? centerTheoryTab : undefined}
                 onClick={() => setTheoryTab(t.key)}
                 aria-pressed={theoryTab === t.key}
                 className={`min-h-12 shrink-0 whitespace-nowrap px-4 py-3 rounded-lg text-sm font-medium border ${
@@ -630,7 +678,7 @@ function App() {
         )}
 
         {/* 理論ビューの1行解説 */}
-        {view === 'theory' && theoryTab !== 'learn' && THEORY_INTRO[theoryTab] && (
+        {view === 'theory' && theoryTab !== 'learn' && !activeStudy && THEORY_INTRO[theoryTab] && (
           <p className="text-xs text-dim text-center text-pretty">{THEORY_INTRO[theoryTab]}</p>
         )}
 
@@ -682,37 +730,7 @@ function App() {
         )}
 
         {/* ===== 練習ビュー ===== */}
-        {view === 'practice' && !result && !activeStage && (
-          <details open={!(practiceMode === 'basic' && started)} className="group rounded-lg border border-hair">
-            <summary className="min-h-12 cursor-pointer list-none px-4 py-3 text-sm text-dim hover:text-ink flex items-center justify-between gap-3">
-              <span>練習メニュー · <span className="text-ink">{PRACTICE_MODE_GROUPS.flatMap((group) => group.modes).find((mode) => mode.v === practiceMode)?.l}</span></span>
-              <span className="text-xs group-open:rotate-180" aria-hidden="true">▾</span>
-            </summary>
-            <div className="flex flex-wrap gap-x-6 gap-y-4 border-t border-hair p-4">
-            {PRACTICE_MODE_GROUPS.map((g) => (
-              <div key={g.label} className="flex flex-col gap-2">
-                <span className="text-xs text-dim">{g.label}</span>
-                <div className="flex flex-wrap gap-2">
-                  {g.modes.map((m) => (
-                    <button
-                      key={m.v}
-                      onClick={() => { setPracticeMode(m.v); setResult(null); }}
-                      aria-pressed={practiceMode === m.v}
-                      className={`min-h-12 px-4 py-3 rounded-lg text-sm border ${
-                        practiceMode === m.v
-                          ? 'bg-accent-soft text-accent border-accent font-medium'
-                          : 'bg-panel text-ink border-hair hover:border-dim'
-                      }`}
-                    >
-                      {m.l}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-            </div>
-          </details>
-        )}
+        {view === 'practice' && !result && !activeStage && !(practiceMode === 'basic' && started) && practiceMenu}
 
         {view === 'practice' && practiceMode === 'chord-tone' && (
           <ChordToneQuiz accidental={accidental} maxFret={maxFret} onLearn={goToLearn} />
@@ -762,29 +780,10 @@ function App() {
         )}
         {view === 'practice' && practiceMode === 'basic' && !activeStage && !result && (
           <div className="w-full flex flex-col gap-3 sm:gap-4">
-            <details open={!started} className="group rounded-lg border border-hair">
-              <summary className="min-h-12 cursor-pointer list-none px-4 py-3 text-sm text-dim hover:text-ink flex items-center justify-between gap-3">
-                <span>出題モード · <span className="text-ink">{quiz.mode === 'position-to-note' ? '位置→音名' : quiz.mode === 'note-to-position' ? '音名→位置' : '度数'}</span></span>
-                <span className="text-xs group-open:rotate-180" aria-hidden="true">▾</span>
-              </summary>
-              <div className="border-t border-hair p-4 space-y-4">
-            <ModeSelector
-              current={quiz.mode}
-              onChange={(mode) => { setMode(mode); resetScore(); restartSession(); }}
-            />
-
-            {quiz.mode === 'interval' && (
-              <RootSelector
-                current={quiz.rootNote}
-                accidental={accidental}
-                onChange={(root) => { setRootNote(root as NoteName); resetScore(); restartSession(); }}
-              />
-            )}
-              </div>
-            </details>
+            {!started && modeMenu}
 
             {/* 筐体: 読み取り → 指板の窓 → 12音のフットスイッチ (docs/design-system/README.md「構成」) */}
-            <section aria-label="問題と指板" className="rounded-2xl bg-surface border border-hair border-t-case-edge p-3 sm:p-6 flex flex-col gap-3 sm:gap-4">
+            <section aria-label="問題と指板" className="rounded-2xl bg-surface border border-hair border-t-case-edge p-3 short:p-2 sm:p-6 flex flex-col gap-3 short:gap-2 sm:gap-4">
 
             {started ? (
               <PracticeReadout
@@ -862,9 +861,10 @@ function App() {
               </div>
             )}
 
-            <div className="relative bg-glass rounded-lg">
+            <div className="relative rounded-lg bg-glass pl-8 sm:pl-0">
               <div ref={fretboardScrollRef} className="overflow-x-auto p-2">
                 <Fretboard
+                  pinnedStringLabels
                   maxFret={maxFret}
                   accidental={accidental}
                   highlightPosition={quiz.currentPosition}
@@ -879,7 +879,7 @@ function App() {
                   scrollContainerRef={fretboardScrollRef}
                 />
               </div>
-              <PinnedStringLabels />
+              <PinnedStringLabels scrollContainerRef={fretboardScrollRef} />
             </div>
 
             {started && quiz.mode === 'position-to-note' && (
@@ -908,6 +908,8 @@ function App() {
               </button>
             )}
 
+            {started && practiceMenu}
+            {started && modeMenu}
             <details className="group border border-hair rounded-lg">
               <summary className="min-h-12 cursor-pointer list-none px-4 py-3 text-sm text-dim hover:text-ink flex items-center justify-between gap-3">
                 <span className="group-open:hidden min-w-0">
@@ -1138,7 +1140,9 @@ function App() {
         )}
 
         {/* ===== オープンコードビュー ===== */}
-        {view === 'theory' && theoryTab === 'open' && <OpenChordPage />}
+        {view === 'theory' && theoryTab === 'open' && (activeStudy
+          ? <ChordStudy chord={activeStudy} onSelect={(slug) => setStudy(findChordStudy(slug))} onClose={() => setStudy(undefined)} />
+          : <OpenChordPage onExplore={currentLanguageUrl() === '/fretboard/' ? () => setStudy(findChordStudy('c')) : undefined} />)}
 
         {/* ===== ダイアトニックビュー ===== */}
         {view === 'theory' && theoryTab === 'diatonic' && <DiatonicPage accidental={accidental} />}
