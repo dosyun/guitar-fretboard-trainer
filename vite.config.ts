@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
           courseJa: resolve('course/index.html'),
           memorizeGuideJa: resolve('guides/memorize-fretboard/index.html'),
           // コード別の押さえ方（scripts/generate-chord-pages.mjs の生成物）
-          ...Object.fromEntries(['f', 'g', 'c', 'd', 'am', 'dm', 'em'].map((slug) => [`chord_${slug}`, resolve(`chords/${slug}/index.html`)])),
+          ...Object.fromEntries(['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor'].map((slug) => [`chord_${slug}`, resolve(`chords/${slug}/index.html`)])),
         },
       },
     },

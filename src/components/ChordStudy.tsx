@@ -24,7 +24,7 @@ export function ChordStudy({ chord, onSelect, onClose }: {
         <h2 id="chord-study-heading" className="text-base font-semibold text-ink">{`${chord.name}の音を確かめる`}</h2>
         <button type="button" onClick={onClose} className="min-h-12 text-sm text-dim hover:text-ink">一覧に戻る</button>
       </div>
-      <nav aria-label="確認するコード" className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+      <nav aria-label="確認するコード" className="grid grid-cols-4 gap-2 sm:grid-cols-6">
         {CHORD_STUDIES.map((item) => (
           <button key={item.slug} type="button" onClick={() => { setSelection(null); onSelect(item.slug); }} aria-pressed={item.slug === chord.slug}
             className={`min-h-12 rounded-lg border px-2 font-mono text-base ${item.slug === chord.slug ? 'border-accent bg-accent-soft text-accent' : 'border-hair bg-panel text-ink hover:border-dim'}`}>

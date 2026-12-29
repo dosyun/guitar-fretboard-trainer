@@ -7,7 +7,7 @@ type Fret = number | 'x';
 interface Form { id: string; frets: Fret[] }
 interface Chord { slug: string; name: string; tones: { name: string; degree: string }[]; forms: Form[]; related: { name: string; frets: Fret[] }[] }
 
-const SLUGS = ['f', 'g', 'c', 'd', 'am', 'dm', 'em'];
+const SLUGS = ['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor'];
 
 const load = async () => ({
   data: await import(pathToFileURL(resolve('scripts/chord-pages/chords.mjs')).href) as { CHORDS: Chord[] },
@@ -19,7 +19,7 @@ const load = async () => ({
 // 生成スクリプトとは別に、開放弦の音（6弦→1弦: E A D G B E）から鳴る音を数える。
 const OPEN_PC = [4, 9, 2, 7, 11, 4];
 const PC: Record<string, number> = {
-  C: 0, 'C♯': 1, D: 2, 'E♭': 3, E: 4, F: 5, 'F♯': 6, G: 7, 'A♭': 8, A: 9, 'B♭': 10, B: 11,
+  C: 0, 'C♯': 1, D: 2, 'D♯': 3, 'E♭': 3, E: 4, F: 5, 'F♯': 6, G: 7, 'G♯': 8, 'A♭': 8, A: 9, 'B♭': 10, B: 11,
 };
 const pcAt = (index: number, fret: Fret) => (fret === 'x' ? null : (OPEN_PC[index] + fret) % 12);
 
@@ -45,6 +45,20 @@ const EXPECTED: Record<string, string> = {
   'd Dsus2': '- - D A D E',
   'd D7': '- - D A C F♯',
   'd DM7': '- - D A C♯ F♯',
+  'a open': '- A E A C♯ E',
+  'a A7': '- A E G C♯ E',
+  'a Asus2': '- A E A B E',
+  'e open': 'E B E G♯ B E',
+  'e E7': 'E B D G♯ B E',
+  'e Esus4': 'E B E A B E',
+  'b full-barre': '- B F♯ B D♯ F♯',
+  'b B7': '- B F♯ A D♯ F♯',
+  'bm full-barre': '- B F♯ B D F♯',
+  'bm short': '- - F♯ B D F♯',
+  'bm Bm7': '- B F♯ A D F♯',
+  'f-sharp-minor full-barre': 'F♯ C♯ F♯ A C♯ F♯',
+  'f-sharp-minor short': '- - F♯ A C♯ F♯',
+  'f-sharp-minor F♯m7': 'F♯ C♯ E A C♯ F♯',
   'am open': '- A E A C E',
   'dm open': '- - D A D F',
   'em open': 'E B E G B E',
@@ -70,6 +84,18 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
       }
     }
     expect(checked.sort()).toEqual(Object.keys(EXPECTED).sort());
+  });
+
+  it('matches every article with the same shape and notes on the interactive board', async () => {
+    const { CHORD_STUDIES } = await import('./data/chordStudy');
+    const { data } = await load();
+    expect(CHORD_STUDIES).toHaveLength(data.CHORDS.length);
+    for (const chord of data.CHORDS) {
+      const study = CHORD_STUDIES.find((item) => item.slug === chord.slug);
+      expect(study?.name).toBe(chord.name);
+      expect(study?.frets).toEqual(chord.forms[0].frets);
+      expect(study?.tones).toEqual(chord.tones.map((tone) => tone.name));
+    }
   });
 
   it('committed HTML matches the generator output', async () => {
@@ -106,7 +132,7 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
   it('shows the correct major or minor quality and semitones for every chord', async () => {
     const { data, generator } = await load();
     const semitones: Record<string, number> = { R: 0, '♭3': 3, 3: 4, 5: 7 };
-    const minorRoots: Record<string, string> = { am: 'A', dm: 'D', em: 'E' };
+    const minorRoots: Record<string, string> = { am: 'A', dm: 'D', em: 'E', bm: 'B', 'f-sharp-minor': 'F♯' };
     for (const chord of data.CHORDS) {
       const rootPc = PC[chord.tones[0].name];
       for (const tone of chord.tones) {
@@ -135,11 +161,11 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
       expect(page.html).toContain(`class="button" href="/fretboard/?chord=${page.slug}">${chord.name}を指板トレーナーで見る</a>`);
       const switcher = page.html.match(/<nav class="chord-switch"[\s\S]*?<\/nav>/)?.[0];
       expect(switcher).toBeDefined();
-      expect([...switcher!.matchAll(/<a /g)]).toHaveLength(6);
+      expect([...switcher!.matchAll(/<a /g)]).toHaveLength(SLUGS.length - 1);
       expect(switcher).toContain(`<span aria-current="page">${chord.name}</span>`);
     }
     const guide = readFileSync(resolve('guides/memorize-fretboard/index.html'), 'utf8');
-    for (const slug of ['am', 'dm', 'em']) expect(guide).toContain(`href="/fretboard/chords/${slug}/"`);
+    for (const slug of SLUGS) expect(guide).toContain(`href="/fretboard/chords/${slug}/"`);
   });
 
   it('describes Em with six sounding strings and no muted-string instructions', async () => {

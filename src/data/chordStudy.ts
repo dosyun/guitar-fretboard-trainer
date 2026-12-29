@@ -1,5 +1,5 @@
 import { getMidiAt, getNoteAt, getNoteIndex } from './fretboard';
-import { OPEN_CHORDS, VOICINGS_6TH } from './voicings';
+import { OPEN_CHORDS, VOICINGS_5TH, VOICINGS_6TH } from './voicings';
 import type { NoteName } from '../types';
 
 export interface ChordStudyString {
@@ -20,12 +20,21 @@ export interface ChordStudyData {
   tones: string[];
 }
 
+const BARRE_SHAPES: Record<string, { root: NoteName; rootString: 5 | 6; type: 'major' | 'm'; fret: number }> = {
+  F: { root: 'F', rootString: 6, type: 'major', fret: 1 },
+  B: { root: 'B', rootString: 5, type: 'major', fret: 2 },
+  Bm: { root: 'B', rootString: 5, type: 'm', fret: 2 },
+  'F♯m': { root: 'F#', rootString: 6, type: 'm', fret: 2 },
+};
+
 function createStudy(slug: string, name: string): ChordStudyData {
   const open = OPEN_CHORDS.find((chord) => chord.name === name);
-  const eShape = VOICINGS_6TH.find((chord) => chord.type === 'major');
-  if (!open && (name !== 'F' || !eShape)) throw new Error(`Missing chord shape: ${name}`);
-  const frets = open ? [...open.frets] : eShape!.frets.map((fret) => fret === 'x' ? 'x' : fret + 1);
-  const root = (open?.root ?? 'F') as NoteName;
+  const barre = BARRE_SHAPES[name];
+  const shape = barre && (barre.rootString === 5 ? VOICINGS_5TH : VOICINGS_6TH)
+    .find((chord) => chord.type === barre.type);
+  if (!open && !shape) throw new Error(`Missing chord shape: ${name}`);
+  const frets = open ? [...open.frets] : shape!.frets.map((fret) => fret === 'x' ? 'x' : fret + barre.fret);
+  const root = (open?.root ?? barre.root) as NoteName;
   const rootPc = getNoteIndex(root);
   const degrees: Record<number, string> = { 0: 'R', 3: '♭3', 4: '3', 7: '5' };
   const strings = frets.map((fret, index): ChordStudyString => {
@@ -44,7 +53,8 @@ function createStudy(slug: string, name: string): ChordStudyData {
 }
 
 export const CHORD_STUDIES: ChordStudyData[] = [
-  ['c', 'C'], ['g', 'G'], ['d', 'D'], ['f', 'F'], ['am', 'Am'], ['dm', 'Dm'], ['em', 'Em'],
+  ['c', 'C'], ['g', 'G'], ['d', 'D'], ['f', 'F'], ['a', 'A'], ['e', 'E'], ['b', 'B'],
+  ['am', 'Am'], ['dm', 'Dm'], ['em', 'Em'], ['bm', 'Bm'], ['f-sharp-minor', 'F♯m'],
 ].map(([slug, name]) => createStudy(slug, name));
 
 export function findChordStudy(slug: string | null): ChordStudyData | undefined {

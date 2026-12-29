@@ -6,7 +6,7 @@ export const uiEnglish: Record<string, string> = {
   "5弦3フレットの音は？": "Which note is on string 5, fret 3?",
   "目標に合う練習をホームに表示します。": "Your home screen will suggest a drill for your goal.",
   "コードの押さえ方": "Chord fingerings",
-  "基本の7コードを弦ごとに聴く": "Hear seven basic chords one string at a time",
+  "基本コードを弦ごとに聴く": "Hear basic chords one string at a time",
   "指板の印を見て音名を答えます。": "Name the note at the marked position.",
   "苦手な場所を優先して出題します。": "Practice your weakest positions first.",
   "C と F を1〜3弦で弾く。": "Play C and F on strings 1–3.",

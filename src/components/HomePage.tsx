@@ -151,7 +151,7 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
           )}
           {currentLanguageUrl() === '/fretboard/' && (
             <NextRow label="コードの押さえ方">
-              <div className="grid grid-cols-4 gap-2 md:grid-cols-7">
+              <div className="grid grid-cols-4 gap-2 md:grid-cols-6">
                 {CHORD_STUDIES.map(({ slug, name }) => (
                   <a key={slug} href={`/fretboard/chords/${slug}/`} className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-lg border border-hair bg-panel px-3 font-mono font-semibold text-ink hover:border-dim">{name}</a>
                 ))}

@@ -10,9 +10,14 @@ const EXPECTED = [
   { slug: 'g', name: 'G', midis: [43, 47, 50, 55, 59, 67], notes: ['G', 'B', 'D', 'G', 'B', 'G'], tones: ['G', 'B', 'D'], root: 7 },
   { slug: 'd', name: 'D', midis: [null, null, 50, 57, 62, 66], notes: [null, null, 'D', 'A', 'D', 'F♯'], tones: ['D', 'F♯', 'A'], root: 2 },
   { slug: 'f', name: 'F', midis: [41, 48, 53, 57, 60, 65], notes: ['F', 'C', 'F', 'A', 'C', 'F'], tones: ['F', 'A', 'C'], root: 5 },
+  { slug: 'a', name: 'A', midis: [null, 45, 52, 57, 61, 64], notes: [null, 'A', 'E', 'A', 'C♯', 'E'], tones: ['A', 'C♯', 'E'], root: 9 },
+  { slug: 'e', name: 'E', midis: [40, 47, 52, 56, 59, 64], notes: ['E', 'B', 'E', 'G♯', 'B', 'E'], tones: ['E', 'G♯', 'B'], root: 4 },
+  { slug: 'b', name: 'B', midis: [null, 47, 54, 59, 63, 66], notes: [null, 'B', 'F♯', 'B', 'D♯', 'F♯'], tones: ['B', 'D♯', 'F♯'], root: 11 },
   { slug: 'am', name: 'Am', midis: [null, 45, 52, 57, 60, 64], notes: [null, 'A', 'E', 'A', 'C', 'E'], tones: ['A', 'C', 'E'], root: 9 },
   { slug: 'dm', name: 'Dm', midis: [null, null, 50, 57, 62, 65], notes: [null, null, 'D', 'A', 'D', 'F'], tones: ['D', 'F', 'A'], root: 2 },
   { slug: 'em', name: 'Em', midis: [40, 47, 52, 55, 59, 64], notes: ['E', 'B', 'E', 'G', 'B', 'E'], tones: ['E', 'G', 'B'], root: 4 },
+  { slug: 'bm', name: 'Bm', midis: [null, 47, 54, 59, 62, 66], notes: [null, 'B', 'F♯', 'B', 'D', 'F♯'], tones: ['B', 'D', 'F♯'], root: 11 },
+  { slug: 'f-sharp-minor', name: 'F♯m', midis: [42, 49, 54, 57, 61, 66], notes: ['F♯', 'C♯', 'F♯', 'A', 'C♯', 'F♯'], tones: ['F♯', 'A', 'C♯'], root: 6 },
 ];
 
 describe('chord study', () => {
@@ -24,12 +29,19 @@ describe('chord study', () => {
     expect(html).toContain('D / F♯ / A');
     expect(html).not.toContain('Gb');
   });
-  it('shows the seven reference chords in the agreed order', () => {
+  it('shows the twelve reference chords in the agreed order', () => {
     expect(CHORD_STUDIES.map(({ slug, name }) => ({ slug, name })))
       .toEqual(EXPECTED.map(({ slug, name }) => ({ slug, name })));
     expect(findChordStudy(null)).toBeUndefined();
     expect(findChordStudy('b7')).toBeUndefined();
     expect(findChordStudy('Am')).toBeUndefined();
+  });
+
+  it('uses the display sharp for F♯m and the internal note key for its root', () => {
+    const chord = findChordStudy('f-sharp-minor')!;
+    expect(chord.name).toBe('F♯m');
+    expect(chord.root).toBe('F#');
+    expect(chord.strings.map((string) => string.note)).not.toContain('F#');
   });
 
   it.each(EXPECTED)('$name matches the hand-counted pitches, notes, intervals, and muted strings', (expected) => {

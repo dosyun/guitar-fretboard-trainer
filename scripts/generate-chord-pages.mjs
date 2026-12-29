@@ -359,7 +359,7 @@ function renderPage(chord) {
       p { margin: 0 0 16px; }
       ol, ul { margin: 0 0 16px; padding-left: 1.5em; }
       li + li { margin-top: 8px; }
-      .chord-switch { display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; gap: 8px; margin: 0 0 16px; font-size: 14px; color: var(--dim); }
+      .chord-switch { display: grid; grid-template-columns: repeat(6, 1fr); align-items: center; gap: 8px; margin: 0 0 16px; font-size: 14px; color: var(--dim); }
       .chord-switch a, .chord-switch span[aria-current] { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; border: 1px solid var(--hair); border-radius: 8px; font-weight: 600; text-decoration: none; }
       @media (max-width: 28rem) { .chord-switch { grid-template-columns: repeat(4, 1fr); } }
       .chord-switch a { background: var(--panel); color: var(--ink); }
@@ -429,7 +429,7 @@ function renderPage(chord) {
           <a href="#${first.id}">指板図を見る</a>
           <a href="#questions">よくある質問を見る</a>
         </nav>
-        <p class="note">各弦で鳴る音名と度数は、押さえるフレットから計算しています。指板図は上が1弦、左端がナット（0フレット）で、丸の中の数字は押さえる指（1 人差し指・2 中指・3 薬指・4 小指・親 親指）、右端の文字はその弦で鳴る音です。</p>
+        <p class="note">各弦で鳴る音名と度数は、押さえるフレットから計算しています。図は上が1弦、下が6弦です。表は太い6弦から順に並んでいるので、図の下から上へ照らし合わせます。図の左端はナット（0フレット）、右端の文字は音名です。丸の中の数字は押さえる指を表します（1 人差し指、2 中指、3 薬指、4 小指、親 親指）。</p>
 
         <h2>${chord.name}コードの構成音</h2>
         <p>${chord.name}コード（${chord.tones[0].name}${quality}）は、${chord.tones.map((t) => `${t.name}（${t.solfege}）`).join('、')}の3つの音でできています。基準になる音をルートと呼びます。このコードのルートは ${chord.tones[0].name} です。表の「度数」は、ルートからの音の隔たりを表します。</p>
@@ -456,7 +456,7 @@ ${renderMuted(chord)}
         </ol>
 ${renderRelated(chord)}
         <h2>指板の上で構成音を探す</h2>
-        <p>下のリンクを開くと、指板トレーナーの「オープン」に ${chord.name} が選ばれた状態で表示されます。音名と度数の表示を切り替え、どの弦が何の音かを指板の上で確かめられます。</p>
+        <p>指板トレーナーで「${escapeHtml(first.name)}」の音を確かめられます。「全体を弾く」で和音を聴いたあと、弦ごとのボタンを押して音名と度数を確認してください。</p>
         <div class="cta">
           <a class="button" href="${toolUrl}">${chord.name}を指板トレーナーで見る</a>
           <span>無料・ブラウザで使える</span>
