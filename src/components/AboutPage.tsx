@@ -39,9 +39,7 @@ export function AboutPage() {
       <section className="border-t border-hair pt-4 space-y-2">
         <h3 className="text-sm font-semibold text-ink">プライバシー</h3>
         <p>
-          練習記録・成績・設定はすべてこの端末のブラウザ内にのみ保存され、外部送信はありません。
-          フォントも同梱しており、外部サービスへのアクセスは発生しません。詳しくは「使い方ガイド」内の
-          「データの扱い」をご覧ください。
+          練習記録・成績・設定はこの端末に保存されます。利用状況の分析にはGoogle アナリティクスを使います。
         </p>
       </section>
 

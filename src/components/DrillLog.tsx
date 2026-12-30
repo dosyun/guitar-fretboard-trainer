@@ -4,6 +4,7 @@ import { DRILL_NAMES } from '../data/practicalDrills';
 import { currentLanguageUrl } from '../i18n';
 
 function historyLink(mode: string, label: string) {
+  if (mode === 'mic') return '/fretboard/?drill=mic&preset=play';
   const technique = mode === 'techniques' && TECHNIQUES.find(item => item.title === label);
   return '/fretboard/?drill=' + mode + (technique ? '&preset=' + technique.id : '');
 }

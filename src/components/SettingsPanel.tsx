@@ -137,6 +137,7 @@ export function SettingsPanel({ accidental, maxFret, goalLabel, onChangeGoal, on
       </section>
       <section className="space-y-4 border-t border-hair pt-6">
         <h3 className="text-sm font-semibold text-ink">データのバックアップ</h3>
+        {currentLanguageUrl() === '/fretboard/' && <p className="text-sm text-dim">録音はバックアップと履歴削除の対象外です。「録音」画面で個別に保存・削除できます。</p>}
         <div className="flex flex-wrap gap-3">
           <button
             onClick={handleExport}

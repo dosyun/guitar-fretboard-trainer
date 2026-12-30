@@ -1,3 +1,6 @@
+import { studioEnglish } from './studio';
+import { guitarMicEnglish } from './guitarMic';
+import { takeRecorderEnglish } from './takeRecorder';
 import { goalCoursesEnglish } from './goalCourses';
 import { techniquesEnglish } from './techniques';
 import { beginnerCourseEnglish } from './beginnerCourse';
@@ -47,6 +50,9 @@ const en: Record<string, string> = {
   ...phrasePracticeEnglish,
   ...listeningPracticeEnglish,
   ...beginnerCourseEnglish,
+  ...studioEnglish,
+  ...guitarMicEnglish,
+  ...takeRecorderEnglish,
   ...goalCoursesEnglish,
   ...techniquesEnglish,
   ...practiceLibraryEnglish,

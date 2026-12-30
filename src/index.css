@@ -26,6 +26,18 @@ html.play-full main { padding: max(.25rem, env(safe-area-inset-top)) max(.75rem,
   main[data-performance] + nav.fixed { position: static; }
   html.play-full #root main[data-performance] { padding-bottom: .5rem; }
   main[data-performance] > section { max-width: 70rem; }
+  main[data-performance="mic"] > section > header { display: none; }
+  main[data-performance="mic"] > section > nav { margin-top: 0; }
+  main[data-performance="mic"] .pitch-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: .5rem .75rem;
+    padding: .5rem;
+    align-items: start;
+  }
+  main[data-performance="mic"] .pitch-panel > * { grid-column: 2; margin-top: 0; }
+  main[data-performance="mic"] .pitch-panel > :first-child { grid-column: 1; grid-row: 1 / span 4; }
+  main[data-performance="mic"] .pitch-panel > p:last-child { grid-column: 1 / -1; }
   main[data-performance] .play-deck, main[data-performance] .pentatonic-deck:has(table) {
     display: grid;
     align-items: start;

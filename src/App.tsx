@@ -42,6 +42,7 @@ const ArpeggioPage = lazy(() => import('./components/ArpeggioPage').then((m) => 
 const OpenChordPage = lazy(() => import('./components/OpenChordPage').then((m) => ({ default: m.OpenChordPage })));
 const ChordStudy = lazy(() => import('./components/ChordStudy').then((m) => ({ default: m.ChordStudy })));
 const ChordChangePractice = lazy(() => import('./components/ChordChangePractice').then((m) => ({ default: m.ChordChangePractice })));
+const MicStudio = lazy(() => import('./components/MicStudio').then(m => ({ default: m.MicStudio })));
 const GoalCourses = lazy(() => import('./components/GoalCourses').then(m => ({ default: m.GoalCourses })));
 const TechniquePractice = lazy(() => import('./components/TechniquePractice').then(m => ({ default: m.TechniquePractice })));
 const PhrasePractice = lazy(() => import('./components/PhrasePractice').then((m) => ({ default: m.PhrasePractice })));
@@ -225,7 +226,7 @@ function App() {
     const home = currentLanguageUrl();
     const params = new URLSearchParams(window.location.search);
     if (activeDrill === 'courses' && initialPreset && parsePlan(initialPreset)) params.set('preset', initialPreset);
-    else if (initialPreset && activeDrill === 'techniques') params.set('preset', initialPreset);
+    else if (initialPreset && (activeDrill === 'techniques' || (activeDrill === 'mic' && ['play', 'record', 'tuner'].includes(initialPreset)))) params.set('preset', initialPreset);
     else params.delete('preset');
     if (!originPlan && params.get('from')?.startsWith('plan-')) params.delete('from');
     if (originPlan && view === 'practice' && !activeDrill) params.set('practice', practiceMode);
@@ -828,6 +829,7 @@ function App() {
 
         {activeDrill === 'changes' && <ChordChangePractice initialPreset={initialPreset} onClose={closeDrill} />}
         {activeDrill === 'pentatonic' && <PentatonicPractice leftHanded={!!left} onPhrases={() => selectPractice('phrases')} onClose={closeDrill} />}
+        {activeDrill === 'mic' && <MicStudio preset={initialPreset} onSelect={setInitialPreset} onClose={closeDrill} />}
         {activeDrill === 'courses' && <GoalCourses preset={initialPreset} onSelect={setInitialPreset} onClose={closeDrill} />}
         {activeDrill === 'techniques' && <TechniquePractice initialPreset={initialPreset} onSelect={setInitialPreset} leftHanded={!!left} onClose={closeDrill} />}
         {activeDrill === 'phrases' && <PhrasePractice leftHanded={!!left} onClose={closeDrill} />}

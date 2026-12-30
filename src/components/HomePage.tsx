@@ -160,6 +160,11 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
               自分で範囲を選んでチャレンジ <span aria-hidden="true">↗</span>
             </button>
             </DailyOptions>
+            {japanese && <nav aria-label="ギターの音を使う" className="flex items-center justify-around gap-1 border-t border-hair text-sm text-ink">
+              <a className="flex min-h-12 items-center hover:underline" href="/fretboard/?drill=mic&preset=tuner">チューナー</a>
+              <a className="flex min-h-12 items-center hover:underline" href="/fretboard/?drill=mic&preset=play">弾いて回答</a>
+              <a className="flex min-h-12 items-center hover:underline" href="/fretboard/?drill=mic&preset=record">録音</a>
+            </nav>}
           </div>
         </div>
       </section>

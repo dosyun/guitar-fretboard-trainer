@@ -7,6 +7,7 @@ import { LESSONS } from '../data/lessons';
 import { DRILL_NAMES, type PracticalDrill } from '../data/practicalDrills';
 
 const exercises: { mode: PracticalDrill; hint: string }[] = [
+  { mode: 'mic', hint: 'チューナー・弾いて回答・録音' },
   { mode: 'courses', hint: '7つの目標から選ぶ日別課題' },
   { mode: 'techniques', hint: '8つの奏法をTAB譜で反復' },
   { mode: 'beginner', hint: '1日ずつ基礎を身につける' },
@@ -18,7 +19,7 @@ const exercises: { mode: PracticalDrill; hint: string }[] = [
   { mode: 'listening', hint: '種類と進行を聴き分ける' },
 ];
 
-const purposes = ['指板暗記', 'コード', 'アドリブ', '耳トレ', '奏法', 'コース'];
+const purposes = ['指板暗記', 'コード', 'アドリブ', '耳トレ', '奏法', 'コース', 'マイク'];
 const basicExercises = [
   ['basic', '音名・位置・度数', '指板暗記'],
   ['triad', 'トライアド', 'コード 和音'],
@@ -30,6 +31,9 @@ const basicExercises = [
 ];
 
 const shortcuts = [
+  ['mic', 'tuner', 'チューナー', '音合わせ 調弦 チューニング マイク'],
+  ['mic', 'play', 'ギターで弾いて回答', 'マイク 音程判定 単音 音名 指板暗記'],
+  ['mic', 'record', '録音と聴き比べ', 'マイク 録音 再生 保存 比較'],
   ['backing', 'custom', 'コード進行を作る', 'カスタム 自作 自由 伴奏'],
   ['backing', 'blues', '12小節ブルース', 'シャッフル ブルース A7 D7 E7'],
   ['rhythm', 'stroke', 'ストローク練習', '空振り アクセント ミュート カッティング ダウン アップ'],
