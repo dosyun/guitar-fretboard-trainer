@@ -16,6 +16,7 @@ export const performancePracticeEnglish: Record<string, string> = {
   '↑ 空振り': '↑ Pass',
   'アクセント >': 'Accent >',
   'この形には狙う音がありません。ルートを選んで練習できます。': 'This shape has no target tone. Choose the root to practise.',
+  '伴奏コード': 'Backing chords',
   'コード進行の位置': 'Position in progression',
   '{0} / {1}小節': 'Bar {0} / {1}',
   '反復再生': 'Looping',
