@@ -2,6 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 文字は読める向きのまま、弦またはフレットの並びとタップ領域を一緒に反転する。 */
+[data-left] svg[data-neck] { transform: scaleX(-1); }
+[data-left] svg[data-neck] text { transform-box: fill-box; transform-origin: center; transform: scaleX(-1); }
+[data-left] .string-frets { flex-direction: row-reverse; }
+[data-left] .pinned-strings { right: .5rem; left: auto; }
+html.play-full body > nav, html.play-full .fretboard-intro,
+html.play-full #root > div > :is(aside, nav) { display: none; }
+html.play-full #root > div { padding-left: 0; }
+html.play-full .practice-tools { order: 0; }
+.practice-tools:has(details[open]) { flex-wrap: wrap; }
+.practice-tools:has(details[open]) > div:first-child { flex-basis: 100%; }
+@media (min-width: 800px) {
+  .practice-tools:has(details[open]) > div:first-child { flex-basis: 50%; }
+}
+html.play-full main { padding: max(.25rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left)); gap: .5rem; }
+@media (max-height: 740px) {
+  body:has([data-performance]) > nav { display: none; }
+  #root main[data-performance] { padding-top: .25rem; gap: .25rem; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #root main[data-performance] { padding: .25rem max(1rem, env(safe-area-inset-right)) .5rem max(1rem, env(safe-area-inset-left)); }
+  main[data-performance] + nav.fixed { position: static; }
+  html.play-full #root main[data-performance] { padding-bottom: .5rem; }
+  main[data-performance] > section { max-width: 70rem; }
+  main[data-performance] .play-deck, main[data-performance] .pentatonic-deck:has(table) {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: .5rem 1rem;
+    padding: .5rem;
+  }
+  main[data-performance] :is(.play-deck, .pentatonic-deck) > * {
+    grid-column: 1;
+    margin-top: 0;
+    min-width: 0;
+  }
+  main[data-performance] :is(.play-deck, .pentatonic-deck) > :is(.play-display, .pentatonic-board) {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+  }
+  main[data-performance] .play-display svg { max-height: 30dvh; }
+  main[data-performance] .pentatonic-board button { height: clamp(2rem, 10dvh, 3rem); }
+  main[data-performance] .play-deck > .change-options { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .change-options label:last-child { grid-column: span 2; }
+  main[data-performance] > section > div:first-child { display: none; }
+  main[data-performance] > section > div:nth-child(2) { margin-top: 0; }
+  main[data-performance="listening"] .grid.grid-cols-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  main[data-performance="changes"] .play-deck:not(.is-playing) > :nth-child(3) { grid-row: 2; }
+  main[data-performance="changes"] .play-deck:not(.is-playing) > :nth-child(4) { grid-row: 3; }
+  html.play-full main[data-performance] .play-display svg { max-height: 36dvh; }
+}
+/* 設定は停止中に行い、演奏中は拍・指板と停止操作を優先する。 */
+@media (max-width: 767px), (max-height: 600px) {
+  main[data-performance] .play-deck.is-playing > :nth-child(-n+2) { display: none; }
+  main[data-performance] .play-deck.is-playing > :nth-child(3) { margin-top: 0; }
+}
+
 /* =========================================================================
    機材の操作盤トークン (docs/design-system/README.md が正)
    部屋(bg) に置いた1台の筐体(surface)。その上の部品(panel)、

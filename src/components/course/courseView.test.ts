@@ -74,7 +74,7 @@ describe('course presentation', () => {
     expect(html).toContain('/fretboard/guides/chord-changes/');
     expect(html).toContain('/fretboard/guides/pentatonic/');
     expect(html).toContain('/fretboard/chords/cmaj7/');
-    expect(html.match(/href="\/fretboard\/chords\//g)).toHaveLength(20);
+    expect(html.match(/href="\/fretboard\/chords\//g)).toHaveLength(30);
     setup('/fretboard/en/');
     expect(home()).not.toContain('/fretboard/guides/');
   });

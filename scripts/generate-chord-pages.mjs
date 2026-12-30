@@ -10,8 +10,8 @@ const SITE = 'https://guitartoolbox.site';
 // 標準チューニングの開放弦（MIDI ノート番号）。[6弦, 5弦, 4弦, 3弦, 2弦, 1弦]
 const OPEN_MIDI = [40, 45, 50, 55, 59, 64];
 const LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const DEGREE_SEMITONES = { R: 0, 2: 2, 9: 2, '♭3': 3, 3: 4, 4: 5, 5: 7, '♭7': 10, 7: 11 };
-const DEGREE_LABEL = { R: 'ルート', 2: '長2度', 9: '9度', '♭3': '短3度', 3: '長3度', 4: '完全4度', 5: '完全5度', '♭7': '短7度', 7: '長7度' };
+const DEGREE_SEMITONES = { R: 0, 2: 2, 9: 14, '♭3': 3, 3: 4, 4: 5, '♭5': 6, 5: 7, '♭7': 10, 7: 11 };
+const DEGREE_LABEL = { R: 'ルート', 2: '長2度', 9: '9度', '♭3': '短3度', 3: '長3度', 4: '完全4度', '♭5': '減5度', 5: '完全5度', '♭7': '短7度', 7: '長7度' };
 const FINGER_LABEL = { 1: '人差し指', 2: '中指', 3: '薬指', 4: '小指', T: '親指' };
 const FINGER_MARK = { 1: '1', 2: '2', 3: '3', 4: '4', T: '親' };
 
@@ -33,7 +33,7 @@ export function midiAt(index, fret) {
 
 function checkTone(root, tone, chordName) {
   const interval = (pitchClassOf(tone.name) - pitchClassOf(root.name) + 12) % 12;
-  if (DEGREE_SEMITONES[tone.degree] !== interval) {
+  if (DEGREE_SEMITONES[tone.degree] % 12 !== interval) {
     throw new Error(`${chordName}: ${tone.name} is not the ${tone.degree} of ${root.name}`);
   }
 }
@@ -56,6 +56,9 @@ export function validateChord(chord) {
   for (const form of chord.forms) {
     const label = `${chord.name} ${form.id}`;
     const sounds = soundsOf(form.frets, chord.tones, label);
+    if (chord.bass && lowestOf(sounds).sound.midi % 12 !== pitchClassOf(chord.bass)) {
+      throw new Error(`${label}: lowest note must be ${chord.bass}`);
+    }
     form.frets.forEach((fret, index) => {
       const finger = form.fingers[index];
       if ((fret === 'x') !== (finger === 'x') || (fret === 0) !== (finger === 0)) {
@@ -450,7 +453,7 @@ function renderPage(chord) {
           <a href="#${first.id}">指板図を見る</a>
           <a href="#questions">よくある質問を見る</a>
         </nav>
-        <p class="note">各弦で鳴る音名と度数は、押さえるフレットから計算しています。図は上が1弦、下が6弦です。表は太い6弦から順に並んでいるので、図の下から上へ照らし合わせます。図の左端はナット（0フレット）、右端の文字は音名です。丸の中の数字は押さえる指を表します（1 人差し指、2 中指、3 薬指、4 小指、親 親指）。</p>
+        <p class="note">各弦で鳴る音名と度数は、押さえるフレットから計算しています。図は上が1弦、下が6弦です。表は太い6弦から順に並んでいるので、図の下から上へ照らし合わせます。図の下の数字はフレット番号です。1フレットから始まる図だけは左端の太線がナット（0フレット）を示します。右端の文字は音名です。丸の中の数字は押さえる指を表します（1 人差し指、2 中指、3 薬指、4 小指、親 親指）。</p>
 
         <h2>${chord.name}コードの構成音</h2>
         <p>${chord.name}コード（${chord.tones[0].name}${quality}）は、${chord.tones.map((t) => `${t.name}（${t.solfege}）`).join('、')}の${chord.tones.length}つの音でできています。基準になる音をルートと呼びます。このコードのルートは ${chord.tones[0].name} です。表の「度数」は、ルートからの音の隔たりを表します。</p>
@@ -462,6 +465,8 @@ function renderPage(chord) {
             </tbody>
           </table>
         </div>
+
+        <p class="note">半音数はルートから上に数えた理論上の音程です。${chord.tones.some((tone) => tone.degree === '9') ? '9度は14半音で、1オクターブ下の2度と同じ音名になります。' : ''}実際の配置ではオクターブを替えるため、各弦の高さの差とは限りません。</p>
 
         <h2>${chord.forms.length > 1 ? `押さえ方は${chord.forms.length}通り` : '押さえ方'}</h2>
         ${renderOverview(chord)}

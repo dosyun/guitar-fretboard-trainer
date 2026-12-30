@@ -48,7 +48,7 @@ describe('static bilingual discovery', () => {
     const xml: string = generator.renderSitemap();
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     const all = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1]);
-    expect(all).toHaveLength(31);
+    expect(all).toHaveLength(41);
     const guide = all.filter((entry) => entry.includes('/guides/'));
     expect(guide).toEqual(['memorize-fretboard', 'chord-changes', 'pentatonic'].map((slug) =>
       expect.stringContaining(`<loc>https://guitartoolbox.site/fretboard/guides/${slug}/</loc>`)));
@@ -57,7 +57,7 @@ describe('static bilingual discovery', () => {
     // コード別の押さえ方も日本語だけ。存在しない英語版の URL と hreflang は出さない。
     const chords = all.filter((entry) => entry.includes('/chords/'));
     expect(chords.map((entry) => entry.match(/<loc>([^<]+)<\/loc>/)?.[1])).toEqual(
-      ['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor', 'c7', 'g7', 'd7', 'a7', 'e7', 'b7', 'cmaj7', 'am7'].map((slug) => `https://guitartoolbox.site/fretboard/chords/${slug}/`));
+      ['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor', 'c7', 'g7', 'd7', 'a7', 'e7', 'b7', 'cmaj7', 'am7', 'dsus4', 'asus4', 'cadd9', 'gadd9', 'c9', 'e9', 'bdim', 'ddim', 'c-over-e', 'g-over-b'].map((slug) => `https://guitartoolbox.site/fretboard/chords/${slug}/`));
     for (const entry of chords) expect(entry).not.toContain('xhtml:link');
     expect(xml).not.toContain('/fretboard/en/chords/');
     const urls = all.filter((entry) => !entry.includes('/guides/') && !entry.includes('/chords/'));
@@ -97,7 +97,7 @@ describe.runIf(existsSync(resolve('dist/fretboard/index.html')))('built bilingua
     expect(sw).toContain('/^drill$/');
     expect(sw).toContain('/^chord$/');
     const sitemap = readFileSync(resolve('dist/fretboard/sitemap.xml'), 'utf8');
-    expect([...sitemap.matchAll(/<url>/g)]).toHaveLength(31);
+    expect([...sitemap.matchAll(/<url>/g)]).toHaveLength(41);
     expect([...sitemap.matchAll(/<xhtml:link /g)]).toHaveLength(24);
     for (const slug of ['memorize-fretboard', 'chord-changes', 'pentatonic']) {
       const guide = readFileSync(resolve(`dist/fretboard/guides/${slug}/index.html`), 'utf8');

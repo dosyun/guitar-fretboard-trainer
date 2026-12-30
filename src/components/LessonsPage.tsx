@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { useEffect, useState } from 'react';
+import { rememberActivity } from '../data/drillHistory';
 import { LESSONS, LESSON_CHAPTERS, CHAPTER_LEVEL } from '../data/lessons';
 import type { LessonCheckQ, LessonLevel } from '../data/lessons';
 import { getCompletedLessons, markLessonComplete } from '../data/lessonProgress';
@@ -57,6 +58,11 @@ function LessonCheck({ check }: { check: LessonCheckQ[] }) {
 
 export function LessonsPage({ onGoto, openLessonId, onConsumeOpen }: LessonsPageProps) {
   const [idx, setIdx] = useState<number | null>(null);
+  useEffect(() => {
+    if (idx !== null && window.location.pathname === '/fretboard/') {
+      rememberActivity('?lesson=' + LESSONS[idx].id, LESSONS[idx].title);
+    }
+  }, [idx]);
   const completed = getCompletedLessons();
 
   // Home の「次のレッスン →」等から特定レッスンを開く
@@ -205,10 +211,10 @@ export function LessonsPage({ onGoto, openLessonId, onConsumeOpen }: LessonsPage
 
         {l.link && (
           <button
-            onClick={() => onGoto(l.link!.target)}
+            onClick={() => { markLessonComplete(l.id); onGoto(l.link!.target); }}
             className="min-h-12 w-full px-4 py-3 bg-panel text-sm text-ink border border-hair rounded-lg hover:border-dim"
           >
-            {l.link.label} →
+            学習済みにして{l.link.label} →
           </button>
         )}
       </div>

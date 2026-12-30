@@ -59,7 +59,7 @@ export function FretboardHeatmap({ maxFret, accidental, metric = 'weakness', emp
   const posX = (fret: number) => (fret === 0 ? PADDING_LEFT - MARKER_R - 2 : fretX(fret) - FRET_WIDTH / 2);
 
   return (
-    <svg
+    <svg data-neck=""
       viewBox={`0 0 ${totalWidth} ${totalHeight}`}
       className="w-full"
       style={compact ? undefined : { minWidth: `${maxFret * 50}px` }}

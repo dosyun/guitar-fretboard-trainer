@@ -132,7 +132,7 @@ export function ArpeggioPage({ accidental }: ArpeggioPageProps) {
 
         {/* フレットボード */}
         <div className="overflow-x-auto mt-4 bg-glass rounded-lg">
-          <svg viewBox={`0 0 ${totalWidth} ${totalHeight}`}
+          <svg data-neck="" viewBox={`0 0 ${totalWidth} ${totalHeight}`}
             className="w-full" style={{ minWidth: `${maxFret * 50}px` }}>
 
             {/* 背景 */}

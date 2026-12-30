@@ -1,4 +1,5 @@
 import { intervalLabel } from '../i18n';
+import { DrillLog } from './DrillLog';
 import { useState } from 'react';
 import { Segmented } from 'antd';
 import { FretboardHeatmap } from './FretboardHeatmap';
@@ -59,9 +60,10 @@ export function StatsPage({ maxFret, accidental, onDrill, onDrillString, onDrill
         <p className="text-sm leading-relaxed text-dim">正答率と反応時間を、指板の場所ごと・度数ごとに集計しています。</p>
       </div>
 
+      <DrillLog />
       {!hasData ? (
         <div className="border-t border-hair pt-6 text-center space-y-3">
-          <p className="text-base text-ink font-semibold text-balance">まだ練習記録がありません</p>
+          <p className="text-base text-ink font-semibold text-balance">指板クイズの記録はまだありません</p>
           <p className="text-dim text-sm leading-relaxed text-pretty">
             クイズで音名を練習すると、ここに正答率・反応速度・指板の弱点ヒートマップが表示されます。
           </p>

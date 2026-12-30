@@ -62,7 +62,7 @@ export function FretboardMap({
   };
 
   return (
-    <svg
+    <svg data-neck=""
       viewBox={`0 0 ${totalWidth} ${totalHeight}`}
       className="w-full"
       style={{ minWidth: `${maxFret * (isBoth ? 70 : 50)}px` }}

@@ -1,0 +1,373 @@
+<!doctype html>
+<!-- このファイルは scripts/generate-chord-pages.mjs が生成する。直接編集せず、scripts/chord-pages/chords.mjs を直して再生成する。 -->
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Bdimの指使いと各弦の音名を図と表で確認できます。構成音は B、D、F。基本コードとの違いと試聴用の指板トレーナーも案内します。" />
+    <meta name="theme-color" content="#0e0f12" />
+    <link rel="canonical" href="https://guitartoolbox.site/fretboard/chords/bdim/" />
+    <meta property="og:url" content="https://guitartoolbox.site/fretboard/chords/bdim/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Guitar Toolbox" />
+    <meta property="og:title" content="Bdimコードの押さえ方｜構成音と各弦の実音" />
+    <meta property="og:description" content="Bdimの指使いと各弦の音名を図と表で確認できます。構成音は B、D、F。基本コードとの違いと試聴用の指板トレーナーも案内します。" />
+    <meta property="og:image" content="https://guitartoolbox.site%BASE_URL%og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Bdimコードの押さえ方と、各弦で鳴る音",
+        "description": "Bdimの指使いと各弦の音名を図と表で確認できます。構成音は B、D、F。基本コードとの違いと試聴用の指板トレーナーも案内します。",
+        "inLanguage": "ja",
+        "url": "https://guitartoolbox.site/fretboard/chords/bdim/",
+        "mainEntityOfPage": "https://guitartoolbox.site/fretboard/chords/bdim/",
+        "image": "https://guitartoolbox.site/fretboard/og-image.png",
+        "datePublished": "2026-12-29",
+        "dateModified": "2026-12-29",
+        "author": {
+          "@type": "Organization",
+          "name": "Guitar Toolbox",
+          "url": "https://guitartoolbox.site/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Guitar Toolbox",
+          "url": "https://guitartoolbox.site/"
+        }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Guitar Toolbox",
+            "item": "https://guitartoolbox.site/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "指板トレーナー",
+            "item": "https://guitartoolbox.site/fretboard/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Bdimコードの押さえ方",
+            "item": "https://guitartoolbox.site/fretboard/chords/bdim/"
+          }
+        ]
+      }
+    </script>
+    <style>
+      /* 値は docs/design-system/README.md のトークンと同じ。アプリを読み込まない静的ページなので、使う分だけ写す */
+      :root {
+        color-scheme: dark;
+        --bg: #121315;
+        --surface: #1f2124;
+        --panel: #2a2d31;
+        --hair: #34373c;
+        --case-edge: #3d4147;
+        --ink: #ebe7df;
+        --dim: #979aa0;
+        --accent: #ffb02e;
+      }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif; font-size: 16px; line-height: 1.8; }
+      .guide { max-width: 46rem; margin: 0 auto; padding: 24px 24px 48px; }
+      .crumbs { font-size: 12px; color: var(--dim); }
+      .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+      .crumbs li + li::before { content: "›"; margin-right: 8px; }
+      .guide a { color: var(--accent); text-underline-offset: 3px; }
+      .crumbs a { color: var(--dim); }
+      h1 { font-size: 20px; font-weight: 600; line-height: 1.5; margin: 24px 0 16px; }
+      h2 { font-size: 16px; font-weight: 600; line-height: 1.5; margin: 32px 0 12px; padding-top: 24px; border-top: 1px solid var(--hair); }
+      h3 { font-size: 16px; font-weight: 600; margin: 24px 0 8px; }
+      p, li, dd, td { overflow-wrap: anywhere; }
+      p { margin: 0 0 16px; }
+      ol, ul { margin: 0 0 16px; padding-left: 1.5em; }
+      li + li { margin-top: 8px; }
+      .chord-switch { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: center; gap: 8px; margin: 0 0 16px; font-size: 14px; color: var(--dim); }
+      .chord-switch a, .chord-switch span[aria-current] { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; border: 1px solid var(--hair); border-radius: 8px; font-weight: 600; text-decoration: none; }
+      @media (max-width: 28rem) { .chord-switch { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+      @media (max-width: 21rem) { .chord-switch { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .chord-switch a { background: var(--panel); color: var(--ink); }
+      .chord-switch span[aria-current] { border-color: var(--accent); color: var(--accent); }
+      .chord-picker { margin: 16px 0; border-block: 1px solid var(--hair); }
+      .chord-picker summary { min-height: 48px; align-content: center; cursor: pointer; }
+      .quick-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+      .quick-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 8px; background: var(--panel); color: var(--ink); text-decoration: none; }
+      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+      .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0; }
+      .cta a.button { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none; }
+      .cta span { font-size: 14px; color: var(--dim); }
+      .table-wrap { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--hair); border-radius: 8px; }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.6; }
+      th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--hair); }
+      thead th { background: var(--surface); color: var(--dim); font-weight: 600; font-size: 12px; white-space: nowrap; }
+      tbody tr:last-child td { border-bottom: 0; }
+      td.num, td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+      td.name { min-width: 7em; font-weight: 600; }
+      td.root { color: var(--accent); font-weight: 600; }
+      .reading { display: block; font-size: 12px; font-weight: 400; color: var(--dim); }
+      .note { font-size: 14px; color: var(--dim); }
+      .form { margin-top: 24px; scroll-margin-top: 24px; }
+      .diagram { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 0 12px; padding: 8px 0; background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; }
+      .diagram text { font-size: 14px; dominant-baseline: central; text-anchor: middle; }
+      .diagram .dg-string { stroke: var(--dim); }
+      .diagram .dg-fret { stroke: var(--case-edge); stroke-width: 2; }
+      .diagram .dg-nut { stroke: var(--ink); stroke-width: 6; }
+      .diagram .dg-label { fill: var(--dim); font-size: 14px; }
+      .diagram .dg-mute { fill: var(--dim); font-size: 18px; }
+      .diagram .dg-open { fill: none; stroke: var(--ink); stroke-width: 2; }
+      .diagram .dg-dot { fill: var(--ink); }
+      .diagram .dg-finger { fill: var(--bg); font-weight: 600; }
+      .diagram .dg-note { fill: var(--ink); font-weight: 600; font-size: 16px; }
+      .diagram .dg-note.dg-root { fill: var(--accent); }
+      dl { margin: 0; }
+      dt { font-weight: 600; margin-top: 16px; }
+      dd { margin: 4px 0 0; }
+      .next { margin-top: 48px; padding: 16px 24px; background: var(--surface); border: 1px solid var(--hair); border-top-color: var(--case-edge); border-radius: 16px; }
+      .next h2 { margin-top: 0; padding-top: 0; border-top: 0; }
+      .next ul { margin-bottom: 0; }
+      .site-footer { max-width: 46rem; margin: 0 auto; padding: 24px; font-size: 12px; color: var(--dim); border-top: 1px solid var(--hair); }
+      .site-footer a { color: var(--dim); }
+      @media (max-width: 480px) {
+        .guide { padding: 16px 16px 32px; }
+        .next { padding: 16px; }
+        .site-footer { padding: 16px; }
+        th, td { padding: 8px; }
+      }
+    </style>
+    <title>Bdimコードの押さえ方｜構成音と各弦の実音 — Guitar Toolbox</title>
+  </head>
+  <body>
+    <main class="guide">
+      <nav class="crumbs" aria-label="パンくずリスト">
+        <ol>
+          <li><a href="https://guitartoolbox.site/">Guitar Toolbox</a></li>
+          <li><a href="/fretboard/">指板トレーナー</a></li>
+          <li aria-current="page">Bdimコードの押さえ方</li>
+        </ol>
+      </nav>
+      <article>
+        <h1>Bdimコードの押さえ方と、各弦で鳴る音</h1>
+        <p>人差し指で5弦2フレット、中指で4弦3フレット、小指で3弦4フレット、薬指で2弦3フレットを押さえます。6弦と1弦は鳴らしません。</p>
+        <p>Bdim は B、D、F の三和音です。Bm の完全5度 F♯ を半音下げると減5度 F になります。この形では B を5弦と3弦で重ねています。</p>
+        <details class="chord-picker">
+        <summary>コードを選ぶ（30件）</summary>
+        <nav class="chord-switch" aria-label="コードの押さえ方">
+          <a href="/fretboard/chords/f/">F</a>
+          <a href="/fretboard/chords/g/">G</a>
+          <a href="/fretboard/chords/c/">C</a>
+          <a href="/fretboard/chords/d/">D</a>
+          <a href="/fretboard/chords/a/">A</a>
+          <a href="/fretboard/chords/e/">E</a>
+          <a href="/fretboard/chords/b/">B</a>
+          <a href="/fretboard/chords/am/">Am</a>
+          <a href="/fretboard/chords/dm/">Dm</a>
+          <a href="/fretboard/chords/em/">Em</a>
+          <a href="/fretboard/chords/bm/">Bm</a>
+          <a href="/fretboard/chords/f-sharp-minor/">F♯m</a>
+          <a href="/fretboard/chords/c7/">C7</a>
+          <a href="/fretboard/chords/g7/">G7</a>
+          <a href="/fretboard/chords/d7/">D7</a>
+          <a href="/fretboard/chords/a7/">A7</a>
+          <a href="/fretboard/chords/e7/">E7</a>
+          <a href="/fretboard/chords/b7/">B7</a>
+          <a href="/fretboard/chords/cmaj7/">Cmaj7</a>
+          <a href="/fretboard/chords/am7/">Am7</a>
+          <a href="/fretboard/chords/dsus4/">Dsus4</a>
+          <a href="/fretboard/chords/asus4/">Asus4</a>
+          <a href="/fretboard/chords/cadd9/">Cadd9</a>
+          <a href="/fretboard/chords/gadd9/">Gadd9</a>
+          <a href="/fretboard/chords/c9/">C9</a>
+          <a href="/fretboard/chords/e9/">E9</a>
+          <span aria-current="page">Bdim</span>
+          <a href="/fretboard/chords/ddim/">Ddim</a>
+          <a href="/fretboard/chords/c-over-e/">C/E</a>
+          <a href="/fretboard/chords/g-over-b/">G/B</a>
+        </nav>
+        </details>
+        <nav class="quick-links" aria-label="このページの案内">
+          <a href="#main">指板図を見る</a>
+          <a href="#questions">よくある質問を見る</a>
+        </nav>
+        <p class="note">各弦で鳴る音名と度数は、押さえるフレットから計算しています。図は上が1弦、下が6弦です。表は太い6弦から順に並んでいるので、図の下から上へ照らし合わせます。図の下の数字はフレット番号です。1フレットから始まる図だけは左端の太線がナット（0フレット）を示します。右端の文字は音名です。丸の中の数字は押さえる指を表します（1 人差し指、2 中指、3 薬指、4 小指、親 親指）。</p>
+
+        <h2>Bdimコードの構成音</h2>
+        <p>Bdimコード（Bディミニッシュ三和音）は、B（シ）、D（レ）、F（ファ）の3つの音でできています。基準になる音をルートと呼びます。このコードのルートは B です。表の「度数」は、ルートからの音の隔たりを表します。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>音名</th><th>読み</th><th>度数</th><th>ルートからの半音</th></tr></thead>
+            <tbody>
+              <tr><td class="root">B</td><td>シ</td><td>ルート</td><td class="num">0</td></tr>
+              <tr><td>D</td><td>レ</td><td>短3度</td><td class="num">3</td></tr>
+              <tr><td>F</td><td>ファ</td><td>減5度</td><td class="num">6</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="note">半音数はルートから上に数えた理論上の音程です。実際の配置ではオクターブを替えるため、各弦の高さの差とは限りません。</p>
+
+        <h2>押さえ方</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>押さえ方</th><th>鳴らす弦</th><th>使う指</th><th>いちばん低い音</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#main">1. 構成音を確認する基本形</a></td><td class="num">2〜5弦</td><td class="num">4本</td><td>5弦の B（シ）</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <section class="form" id="main" aria-labelledby="main-heading">
+          <h3 id="main-heading">構成音を確認する基本形</h3>
+          <svg class="diagram" viewBox="0 0 380 196" role="img" aria-label="Bdimコード（構成音を確認する基本形）の指板図。6弦は鳴らさない、5弦2フレットを人差し指、4弦3フレットを中指、3弦4フレットを小指、2弦3フレットを薬指、1弦は鳴らさない。">
+            <line class="dg-nut" x1="76" y1="24" x2="76" y2="164" />
+            <line class="dg-fret" x1="140" y1="24" x2="140" y2="164" />
+            <line class="dg-fret" x1="204" y1="24" x2="204" y2="164" />
+            <line class="dg-fret" x1="268" y1="24" x2="268" y2="164" />
+            <line class="dg-fret" x1="332" y1="24" x2="332" y2="164" />
+            <line class="dg-string" x1="76" y1="164" x2="332" y2="164" stroke-width="2" />
+            <text class="dg-label" x="28" y="164">6弦</text>
+            <text class="dg-mute" x="58" y="164">×</text>
+            <line class="dg-string" x1="76" y1="136" x2="332" y2="136" stroke-width="2" />
+            <text class="dg-label" x="28" y="136">5弦</text>
+            <text class="dg-note dg-root" x="358" y="136">B</text>
+            <line class="dg-string" x1="76" y1="108" x2="332" y2="108" stroke-width="2" />
+            <text class="dg-label" x="28" y="108">4弦</text>
+            <text class="dg-note" x="358" y="108">F</text>
+            <line class="dg-string" x1="76" y1="80" x2="332" y2="80" stroke-width="1" />
+            <text class="dg-label" x="28" y="80">3弦</text>
+            <text class="dg-note dg-root" x="358" y="80">B</text>
+            <line class="dg-string" x1="76" y1="52" x2="332" y2="52" stroke-width="1" />
+            <text class="dg-label" x="28" y="52">2弦</text>
+            <text class="dg-note" x="358" y="52">D</text>
+            <line class="dg-string" x1="76" y1="24" x2="332" y2="24" stroke-width="1" />
+            <text class="dg-label" x="28" y="24">1弦</text>
+            <text class="dg-mute" x="58" y="24">×</text>
+            <text class="dg-label" x="108" y="188">1</text>
+            <text class="dg-label" x="172" y="188">2</text>
+            <text class="dg-label" x="236" y="188">3</text>
+            <text class="dg-label" x="300" y="188">4</text>
+            <circle class="dg-dot" cx="172" cy="136" r="11" />
+            <text class="dg-finger" x="172" y="136">1</text>
+            <circle class="dg-dot" cx="236" cy="108" r="11" />
+            <text class="dg-finger" x="236" y="108">2</text>
+            <circle class="dg-dot" cx="300" cy="80" r="11" />
+            <text class="dg-finger" x="300" y="80">4</text>
+            <circle class="dg-dot" cx="236" cy="52" r="11" />
+            <text class="dg-finger" x="236" y="52">3</text>
+          </svg>
+          <div class="table-wrap">
+          <table>
+            <thead><tr><th>弦</th><th>押さえる場所</th><th>指</th><th>鳴る音</th><th>度数</th></tr></thead>
+            <tbody>
+              <tr><td>6弦</td><td>鳴らさない</td><td>—</td><td>×（ミュート）</td><td>—</td></tr>
+              <tr><td>5弦</td><td>2フレット</td><td>人差し指</td><td class="root">B（シ）</td><td>ルート</td></tr>
+              <tr><td>4弦</td><td>3フレット</td><td>中指</td><td>F（ファ）</td><td>減5度</td></tr>
+              <tr><td>3弦</td><td>4フレット</td><td>小指</td><td class="root">B（シ）</td><td>ルート</td></tr>
+              <tr><td>2弦</td><td>3フレット</td><td>薬指</td><td>D（レ）</td><td>短3度</td></tr>
+              <tr><td>1弦</td><td>鳴らさない</td><td>—</td><td>×（ミュート）</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+          <p>Bdim は B、D、F の三和音です。Bm の完全5度 F♯ を半音下げると減5度 F になります。この形では B を5弦と3弦で重ねています。</p>
+          <p>5弦 B、2弦 D、4弦 F を順に鳴らします。各音を単独で確認してから、5弦から2弦までをまとめて弾きます。</p>
+        </section>
+
+        <h2>鳴らさない弦を鳴らしてしまったとき</h2>
+        <p>「構成音を確認する基本形」で鳴らさない弦を、うっかり開放のまま鳴らしたときに出る音です。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>弦</th><th>開放で鳴る音</th><th>Bdimコードとの関係</th></tr></thead>
+            <tbody>
+              <tr><td>6弦</td><td>E（ミ）</td><td>Bdimの構成音ではない。この形では鳴らさない</td></tr>
+              <tr><td>1弦</td><td>E（ミ）</td><td>Bdimの構成音ではない。この形では鳴らさない</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>1本ずつ鳴らして確かめる</h2>
+        <p>コードがきれいに鳴らないときは、弦を1本ずつ弾いて、どの弦の音が出ていないかを探します。</p>
+        <ol>
+          <li>「構成音を確認する基本形」で押さえます。</li>
+          <li>6弦から1弦へ、1本ずつ弾きます。鳴るはずの音は 6弦 ×・5弦 B・4弦 F・3弦 B・2弦 D・1弦 × です。× は鳴らさない弦です。右手で避けるか、左手で軽く触れて音を止めます。</li>
+          <li>チューナーを使うなら、音名を表示するクロマチックチューナーで、各弦の表示が上の音名と同じかを見ます。</li>
+          <li>音が詰まる弦があれば、その弦を押さえている指（表の「指」）を見直します。開放で鳴らす弦が詰まるときは、隣の弦を押さえている指が触れていないかを見ます。</li>
+        </ol>
+
+        <h2>比較するコード</h2>
+        <p>上の押さえ替えで変わる弦を確認したら、それぞれの図と弦ごとの音を見比べます。</p>
+        <ul><li><a href="/fretboard/chords/bm/">Bmの押さえ方と構成音</a></li><li><a href="/fretboard/chords/ddim/">Ddimの押さえ方と構成音</a></li></ul>
+
+        <h2>指板の上で構成音を探す</h2>
+        <p>指板トレーナーで「構成音を確認する基本形」の音を確かめられます。「全体を弾く」で和音を聴いたあと、弦ごとのボタンを押して音名と度数を確認してください。</p>
+        <div class="cta">
+          <a class="button" href="/fretboard/?chord=bdim">Bdimを指板トレーナーで見る</a>
+          <span>無料・ブラウザで使える</span>
+        </div>
+
+        <h2 id="questions">よくある質問</h2>
+        <dl>
+          <dt>Bdim と Bdim7 は同じですか？</dt>
+          <dd>この教材の Bdim は B、D、F の三和音です。Bdim7 はさらに減7度 A♭ を含む四和音なので、区別します。譜面で dim が別の慣例に使われる場合は構成音を確認してください。</dd>
+          <dt>鳴らす音と指の数は同じですか？</dt>
+          <dd>押さえる指の数、鳴らす弦の本数、音の種類の数は別です。Bdim の理論上の構成音は B、D、F です。図の丸は押さえる指を示し、弦ごとの表には重複する音も載せています。</dd>
+          <dt>音を聴いて確かめられますか？</dt>
+          <dd>下の指板トレーナーへのリンクで、このページと同じ形を試聴できます。全体を弾いたあと各弦のボタンで実音を聴き、別のコードと比較できます。設定で音を有効にしてください。</dd>
+        </dl>
+      </article>
+
+      <section class="next" aria-labelledby="next-heading">
+        <h2 id="next-heading">次に開くページ</h2>
+        <ul>
+          <li><a href="/fretboard/chords/f/">Fコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/g/">Gコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/c/">Cコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/d/">Dコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/a/">Aコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/e/">Eコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/b/">Bコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/am/">Amコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/dm/">Dmコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/em/">Emコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/bm/">Bmコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/f-sharp-minor/">F♯mコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/c7/">C7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/g7/">G7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/d7/">D7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/a7/">A7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/e7/">E7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/b7/">B7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/cmaj7/">Cmaj7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/am7/">Am7コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/dsus4/">Dsus4コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/asus4/">Asus4コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/cadd9/">Cadd9コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/gadd9/">Gadd9コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/c9/">C9コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/e9/">E9コードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/ddim/">Ddimコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/c-over-e/">C/Eコードの押さえ方</a></li>
+          <li><a href="/fretboard/chords/g-over-b/">G/Bコードの押さえ方</a></li>
+          <li><a href="/fretboard/guides/memorize-fretboard/">ギター指板の音の覚え方</a>（開放弦から11段階で音名を覚える）</li>
+          <li><a href="/fretboard/?chord=bdim">Bdimを指板トレーナーで見る</a></li>
+        </ul>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <nav aria-label="サイト">
+        <a href="https://guitartoolbox.site/">ギター練習ツール一覧</a>
+      </nav>
+    </footer>
+  </body>
+</html>

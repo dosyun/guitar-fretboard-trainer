@@ -10,6 +10,7 @@ interface VoicingDiagramProps {
   /** 譜例と同じ異名同音の表記を使う場合は6弦から順に指定する。 */
   noteLabels?: readonly (string | null)[];
   activeString?: number;
+  changedStrings?: number[];
   selected?: boolean;
   onClick?: () => void;
 }
@@ -40,7 +41,7 @@ function getNoteName(semitone: number): string {
 }
 
 export function VoicingDiagram({
-  voicing, rootNote, displayMode = 'note', absolute = false, selected, onClick, noteLabels, activeString,
+  voicing, rootNote, displayMode = 'note', absolute = false, selected, onClick, noteLabels, activeString, changedStrings,
 }: VoicingDiagramProps) {
   const rootIdx = getNoteIndex(rootNote);
 
@@ -71,7 +72,7 @@ export function VoicingDiagram({
     >
       {voicing.label && <div className="text-base font-semibold text-ink mb-1">{voicing.label}</div>}
 
-      <svg viewBox={`0 0 ${totalWidth} ${totalHeight}`} className="w-full h-auto">
+      <svg data-neck="" viewBox={`0 0 ${totalWidth} ${totalHeight}`} className="w-full h-auto">
         {/* フレット番号 */}
         {startFret > 1 && (
           <text x={PADDING_LEFT - 8} y={PADDING_TOP + FRET_SPACING * 0.5}
@@ -95,6 +96,11 @@ export function VoicingDiagram({
             stroke={BOARD.fretwire} strokeWidth={1} />
         ))}
 
+        {changedStrings?.map((number) => (
+          <rect key={number} x={PADDING_LEFT + STRING_SPACING * (STRINGS - number) - 32}
+            y={PADDING_TOP - 58} width={64} height={FRET_SPACING * FRETS + 58}
+            fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={2} rx={10} />
+        ))}
         {/* 弦 */}
         {Array.from({ length: STRINGS }, (_, i) => (
           <line key={`string-${i}`}
@@ -163,7 +169,7 @@ export function VoicingDiagram({
       </svg>
 
       {/* フレット番号列 */}
-      <div className="text-xs text-dim mt-0.5 flex w-full">
+      <div className="string-frets text-xs text-dim mt-0.5 flex w-full">
         {actualFrets.map((f, i) => (
           <span key={i} className="flex-1 text-center">
             {f === 'x' ? '×' : f}

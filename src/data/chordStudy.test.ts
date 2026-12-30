@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ChordStudy } from '../components/ChordStudy';
 import { describe, expect, it } from 'vitest';
-import { CHORD_STUDIES, findChordStudy } from './chordStudy';
+import { CHORD_STUDIES, compareChordStrings, findChordStudy } from './chordStudy';
 
 // 手で数えた標準調弦の実音。null は鳴らさない弦（6弦から1弦）。
 const EXPECTED = [
@@ -26,6 +26,16 @@ const EXPECTED = [
   { slug: 'b7', name: 'B7', midis: [null, 47, 51, 57, 59, 66], notes: [null, 'B', 'D♯', 'A', 'B', 'F♯'], tones: ['B', 'D♯', 'F♯', 'A'], root: 11 },
   { slug: 'cmaj7', name: 'Cmaj7', midis: [null, 48, 52, 55, 59, 64], notes: [null, 'C', 'E', 'G', 'B', 'E'], tones: ['C', 'E', 'G', 'B'], root: 0 },
   { slug: 'am7', name: 'Am7', midis: [null, 45, 52, 55, 60, 64], notes: [null, 'A', 'E', 'G', 'C', 'E'], tones: ['A', 'C', 'E', 'G'], root: 9 },
+  { slug: 'dsus4', name: 'Dsus4', midis: [null, null, 50, 57, 62, 67], notes: [null, null, 'D', 'A', 'D', 'G'], tones: ['D', 'G', 'A'], root: 2 },
+  { slug: 'asus4', name: 'Asus4', midis: [null, 45, 52, 57, 62, 64], notes: [null, 'A', 'E', 'A', 'D', 'E'], tones: ['A', 'D', 'E'], root: 9 },
+  { slug: 'cadd9', name: 'Cadd9', midis: [null, 48, 52, 55, 62, 64], notes: [null, 'C', 'E', 'G', 'D', 'E'], tones: ['C', 'E', 'G', 'D'], root: 0 },
+  { slug: 'gadd9', name: 'Gadd9', midis: [43, 47, 50, 57, 59, 67], notes: ['G', 'B', 'D', 'A', 'B', 'G'], tones: ['G', 'B', 'D', 'A'], root: 7 },
+  { slug: 'c9', name: 'C9', midis: [null, 48, 52, 58, 62, null], notes: [null, 'C', 'E', 'B♭', 'D', null], tones: ['C', 'E', 'G', 'B♭', 'D'], root: 0 },
+  { slug: 'e9', name: 'E9', midis: [null, 52, 56, 62, 66, null], notes: [null, 'E', 'G♯', 'D', 'F♯', null], tones: ['E', 'G♯', 'B', 'D', 'F♯'], root: 4 },
+  { slug: 'bdim', name: 'Bdim', midis: [null, 47, 53, 59, 62, null], notes: [null, 'B', 'F', 'B', 'D', null], tones: ['B', 'D', 'F'], root: 11 },
+  { slug: 'ddim', name: 'Ddim', midis: [null, null, 50, 56, 62, 65], notes: [null, null, 'D', 'A♭', 'D', 'F'], tones: ['D', 'F', 'A♭'], root: 2 },
+  { slug: 'c-over-e', name: 'C/E', midis: [40, 48, 52, 55, 60, 64], notes: ['E', 'C', 'E', 'G', 'C', 'E'], tones: ['C', 'E', 'G'], root: 0 },
+  { slug: 'g-over-b', name: 'G/B', midis: [null, 47, 50, 55, 62, 67], notes: [null, 'B', 'D', 'G', 'D', 'G'], tones: ['G', 'B', 'D'], root: 7 },
 ];
 
 describe('chord study', () => {
@@ -37,7 +47,7 @@ describe('chord study', () => {
     expect(html).toContain('D / F♯ / A');
     expect(html).not.toContain('Gb');
   });
-  it('shows the twenty reference chords in the agreed order', () => {
+  it('shows the thirty reference chords in the agreed order', () => {
     expect(CHORD_STUDIES.map(({ slug, name }) => ({ slug, name })))
       .toEqual(EXPECTED.map(({ slug, name }) => ({ slug, name })));
     expect(findChordStudy(null)).toBeUndefined();
@@ -59,7 +69,7 @@ describe('chord study', () => {
     expect(chord.strings.map((string) => string.note)).toEqual(expected.notes);
     expect(chord.tones).toEqual(expected.tones);
     expect(chord.midis).toEqual(expected.midis.filter((midi) => midi !== null));
-    const intervals: Record<string, number> = { R: 0, '♭3': 3, '3': 4, '5': 7, '♭7': 10, M7: 11 };
+    const intervals: Record<string, number> = { R: 0, 9: 2, '♭3': 3, '3': 4, 4: 5, '♭5': 6, '5': 7, '♭7': 10, M7: 11 };
     chord.strings.forEach((string, index) => {
       const midi = expected.midis[index];
       if (midi === null) {
@@ -70,5 +80,42 @@ describe('chord study', () => {
         expect(string.fret).toBe(midi - [40, 45, 50, 55, 59, 64][index]);
       }
     });
+  });
+
+  it('compares frets, muted strings and octaves without treating matching notes as matching pitches', () => {
+    const c = findChordStudy('c')!;
+    const c7 = findChordStudy('c7')!;
+    const cmaj7 = findChordStudy('cmaj7')!;
+    expect(compareChordStrings(c, c7).filter((s) => s.changed).map((s) => s.number)).toEqual([3]);
+    expect(compareChordStrings(c, cmaj7).filter((s) => s.changed).map((s) => s.number)).toEqual([2]);
+    expect(compareChordStrings(c7, cmaj7).filter((s) => s.changed).map((s) => s.number)).toEqual([3, 2]);
+    expect(compareChordStrings(c, findChordStudy('c-over-e')!).filter((s) => s.changed).map((s) => s.number)).toEqual([6]);
+    expect(compareChordStrings(c, c).every((s) => !s.changed)).toBe(true);
+    const highC = { ...c, strings: c.strings.map((s) => s.number === 5 ? { ...s, fret: 15, midi: 60 } : s) };
+    expect(compareChordStrings(c, highC).find((s) => s.number === 5)?.changed).toBe(true);
+  });
+
+  it('keeps both ninth and seventh selectable on ninth chords and checks inversion basses', () => {
+    for (const slug of ['c9', 'e9']) {
+      const chord = findChordStudy(slug)!;
+      expect(chord.tones).toHaveLength(5);
+      expect(chord.strings.some((s) => s.degree === '9')).toBe(true);
+      expect(chord.strings.some((s) => s.degree === '♭7')).toBe(true);
+      expect(chord.strings.some((s) => s.degree === '5')).toBe(false);
+    }
+    expect(Math.min(...findChordStudy('c-over-e')!.midis)).toBe(40);
+    expect(Math.min(...findChordStudy('g-over-b')!.midis)).toBe(47);
+  });
+
+  it('renders all thirty choices in both comparison selectors and highlights the C to C7 change', () => {
+    const html = renderToStaticMarkup(createElement(ChordStudy, {
+      chord: findChordStudy('c')!, onClose: () => {}, onSelect: () => {},
+    }));
+    expect(html.match(/<option /g)).toHaveLength(60);
+    expect(html).toContain('比較元のコード');
+    expect(html).toContain('比較先のコード');
+    expect(html).toContain('3半音上がる');
+    expect(html).toContain('C9');
+    expect(html).toContain('G/B');
   });
 });

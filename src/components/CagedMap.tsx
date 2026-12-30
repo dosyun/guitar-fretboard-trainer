@@ -57,7 +57,7 @@ export function CagedMap({
   });
 
   return (
-    <svg
+    <svg data-neck=""
       viewBox={`0 0 ${totalWidth} ${totalHeight}`}
       className="w-full"
       style={{ minWidth: `${maxFret * 50}px` }}

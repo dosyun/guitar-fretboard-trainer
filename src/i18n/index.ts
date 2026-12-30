@@ -1,4 +1,8 @@
+import { beginnerCourseEnglish } from './beginnerCourse';
 import { chordChangesEnglish } from './chordChanges';
+import { performancePracticeEnglish } from './performancePractice';
+import { listeningPracticeEnglish } from './listeningPractice';
+import { practiceLibraryEnglish } from './practiceLibrary';
 import { pentatonicPracticeEnglish } from './pentatonicPractice';
 import { chordStudyEnglish } from './chordStudy';
 import type { ReactNode } from 'react';
@@ -36,6 +40,10 @@ export function currentLanguageUrl(language = getLanguage()): string {
  */
 const en: Record<string, string> = {
   ...chordChangesEnglish,
+  ...performancePracticeEnglish,
+  ...listeningPracticeEnglish,
+  ...beginnerCourseEnglish,
+  ...practiceLibraryEnglish,
   ...pentatonicPracticeEnglish,
   ...chordStudyEnglish,
   ...lessonEnglish,

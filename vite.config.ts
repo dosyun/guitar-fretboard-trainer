@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
           pentatonicGuideJa: resolve('guides/pentatonic/index.html'),
           memorizeGuideJa: resolve('guides/memorize-fretboard/index.html'),
           // コード別の押さえ方（scripts/generate-chord-pages.mjs の生成物）
-          ...Object.fromEntries(['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor', 'c7', 'g7', 'd7', 'a7', 'e7', 'b7', 'cmaj7', 'am7'].map((slug) => [`chord_${slug}`, resolve(`chords/${slug}/index.html`)])),
+          ...Object.fromEntries(['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor', 'c7', 'g7', 'd7', 'a7', 'e7', 'b7', 'cmaj7', 'am7', 'dsus4', 'asus4', 'cadd9', 'gadd9', 'c9', 'e9', 'bdim', 'ddim', 'c-over-e', 'g-over-b'].map((slug) => [`chord_${slug}`, resolve(`chords/${slug}/index.html`)])),
         },
       },
     },
@@ -55,7 +55,7 @@ export default defineConfig(({ mode }) => {
           // 旧ビルドのルート index.html を含め、ビルド成果物だけを消す。
           rmSync(resolve('dist'), { recursive: true, force: true })
         },
-        closeBundle() {
+        writeBundle() {
           // Workers は assets.directory の直下で _headers を読む。
           copyFileSync(resolve('public/_headers'), resolve('dist/_headers'))
           rmSync(resolve('dist/fretboard/_headers'), { force: true })
@@ -131,7 +131,7 @@ export default defineConfig(({ mode }) => {
           // 各ディレクトリの専用 HTML に解決し、言語と各機能の URL を保つ。
           // 下の globPatterns ですべての専用 HTML を precache に含める。
           directoryIndex: 'index.html',
-          ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^day$/, /^from$/, /^chord$/, /^drill$/],
+          ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^day$/, /^from$/, /^chord$/, /^drill$/, /^practice$/, /^lesson$/],
           // フォントも同梱(woff2)なので precache に含まれオフライン対応。外部フォント取得なし。
           // 日本語版の manifest はプラグインが自動登録する。二重登録で precache が止まらないよう英語版だけを指定。
           globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}', 'en/manifest.webmanifest'],

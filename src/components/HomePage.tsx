@@ -1,4 +1,6 @@
-import { CHORD_STUDIES } from '../data/chordStudy';
+import { PracticeLibrary } from './PracticeLibrary';
+import { drillHistory, recentActivity } from '../data/drillHistory';
+import { getNoteAt } from '../data/fretboard';
 import type { PracticalDrill } from '../data/practicalDrills';
 import type { ReactNode } from 'react';
 import { Segmented } from 'antd';
@@ -26,6 +28,8 @@ interface HomePageProps {
   onDailyLengthChange: (n: number) => void;
   onStartDaily: () => void;
   onStartPractice: () => void;
+  onWeakNote?: (note: string) => void;
+  onShowScale?: () => void;
   onStartDrill: (drill: PracticalDrill) => void;
   onStartPhase: (p: Phase) => void;
   onOpenStats: () => void;
@@ -63,13 +67,17 @@ function NextRow({ label, children, actions }: { label: ReactNode; children: Rea
   );
 }
 
-export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, onDailyLengthChange, onStartDaily, onStartPractice, onStartDrill, onStartPhase, onOpenStats, onShowHelp, onLearn, onStartCourse }: HomePageProps) {
+export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, onDailyLengthChange, onStartDaily, onStartPractice, onWeakNote, onShowScale, onStartDrill, onStartPhase, onOpenStats, onShowHelp, onLearn, onStartCourse }: HomePageProps) {
   const metrics = getNoteRecognitionMetrics();
   const streak = getStreak();
   const overall = getOverallStats();
   const mastery = getMasterySummary(maxFret, accidental);
   const worst = [...metrics].filter((m) => m.n >= 2).sort((a, b) => weakness(b) - weakness(a))[0];
-  const hasData = overall.count > 0;
+  const japanese = currentLanguageUrl() === '/fretboard/';
+  const recent = japanese ? recentActivity() : undefined;
+  const drills = japanese ? drillHistory() : [];
+  const seconds = drills.reduce((sum, item) => sum + item.seconds, 0);
+  const hasData = overall.count > 0 || drills.length > 0;
 
   // 学ぶコースの続き（未完了の最初のレッスン）
   const doneLessons = getCompletedLessons();
@@ -78,7 +86,7 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
   const nextLesson = LESSONS.find((l) => !doneLessons.has(l.id)) ?? null;
 
   return (
-    <div className="w-full space-y-6 sm:space-y-8">
+    <div className="w-full space-y-4 sm:space-y-6">
       <InstallPrompt />
 
       {/* 筐体: 今日の練習。読み取りの窓 (習熟度・連続・反応) と、問題数・開始のスイッチ */}
@@ -87,7 +95,7 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
           <div className="flex flex-col justify-end gap-3 rounded-lg bg-glass p-3 sm:gap-6 sm:p-6">
             {/* 窓の主役: 自分の弱点を指板の上に (成績タブのヒートマップと同じ集計)。
                 記録がなくても空の指板を出す (初回に窓の上半分が空かないように)。案内は下の「次にやること」が担う */}
-            <div className="overflow-x-auto">
+            <div className={metrics.length ? "overflow-x-auto" : "hidden overflow-x-auto lg:block"}>
               <FretboardHeatmap maxFret={maxFret} accidental={accidental} emptyHint={false} compact />
             </div>
             <div className="flex flex-wrap items-end gap-x-5 gap-y-3 sm:gap-x-12">
@@ -100,7 +108,7 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
             </div>
             <dl className="grid min-w-[11rem] flex-1 grid-cols-3 gap-2 sm:gap-6">
               <Reading label="連続練習" value={String(streak)} unit="日" />
-              <Reading label="平均反応" value={hasData ? (overall.avgMs / 1000).toFixed(2) : '—'} unit="秒" />
+              <Reading label="平均反応" value={overall.count > 0 ? (overall.avgMs / 1000).toFixed(2) : '—'} unit="秒" />
               <Reading label="回答数" value={String(overall.count)} />
             </dl>
             </div>
@@ -124,6 +132,23 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
         </div>
       </section>
 
+      {japanese && (recent || drills.length > 0 || worst) && (
+        <div className="divide-y divide-hair border-y border-hair">
+          {recent && <a className="flex min-h-14 items-center justify-between gap-3 py-3 text-sm hover:underline" href={'/fretboard/' + recent.query}>
+            <span className="shrink-0 text-dim">前回の続き</span><span className="text-ink">{recent.title} →</span>
+          </a>}
+          {drills.length > 0 && <button onClick={onOpenStats} className="flex min-h-12 w-full items-center justify-between gap-2 text-sm">
+            <span className="text-dim">実践練習の履歴</span><span className="font-mono tabular-nums">{`${drills.length}回・${Math.floor(seconds / 60)}分${seconds % 60}秒`} →</span>
+          </button>}
+          {worst && onWeakNote && (
+            <button onClick={() => onWeakNote(getNoteAt(worst.pos.string, worst.pos.fret, accidental))} className="flex min-h-12 w-full items-center justify-between gap-2 text-sm">
+              <span className="text-dim">苦手な音を10問</span>
+              <span className="font-mono">{6 - worst.pos.string}弦 {worst.pos.fret}F · {getNoteLabel(worst.pos.string, worst.pos.fret, accidental)} →</span>
+            </button>
+          )}
+        </div>
+      )}
+      {japanese && <PracticeLibrary start={onStartDrill} learn={onLearn} scales={onShowScale} />}
       <section aria-labelledby="next-title">
         <h2 id="next-title" className="text-sm font-semibold text-ink">次にやること</h2>
         <ul className="mt-2 divide-y divide-hair border-y border-hair">
@@ -151,34 +176,8 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
               <p className="text-sm text-dim">トライアドを演奏で使う、1回約15分の練習です。</p>
             </NextRow>
           )}
-          {currentLanguageUrl() === '/fretboard/' && (
-            <>
-              {([
-                { drill: 'changes', title: 'コードチェンジ', guide: 'chord-changes', text: '4拍ごとに2つのコードを交互に弾きます。' },
-                { drill: 'pentatonic', title: 'ペンタトニック', guide: 'pentatonic', text: '指板で5つの音を探し、ルートの位置を覚えます。' },
-              ] as const).map(({ drill, title, guide, text }) => (
-                <NextRow key={drill} label={title} actions={
-                  <>
-                    <button onClick={() => onStartDrill(drill)} className="min-h-12 rounded-lg border border-hair bg-panel px-4 text-sm font-semibold text-ink hover:border-dim">{`${title}を練習`}</button>
-                    <a href={`/fretboard/guides/${guide}/`} className="inline-flex min-h-12 items-center text-sm text-dim underline underline-offset-4 hover:text-ink" aria-label={`${title}の手順を読む`}>手順を読む</a>
-                  </>
-                }>
-                  <p className="text-sm text-ink">{text}</p>
-                </NextRow>
-              ))}
-              {[3, 4].map((size) => (
-                <NextRow key={size} label={size === 3 ? 'コードの押さえ方' : 'セブンスコード'}>
-                  <div className="grid grid-cols-4 gap-2 xl:grid-cols-8">
-                    {CHORD_STUDIES.filter((chord) => chord.tones.length === size).map(({ slug, name }) => (
-                      <a key={slug} href={`/fretboard/chords/${slug}/`} className="inline-flex min-h-12 items-center justify-center rounded-lg border border-hair bg-panel font-mono text-sm font-semibold text-ink hover:border-dim">{name}</a>
-                    ))}
-                  </div>
-                </NextRow>
-              ))}
-            </>
-          )}
           {hasData ? (
-            worst && (
+            !japanese && worst && (
               <NextRow
                 label="次に向き合う場所"
                 actions={<button onClick={onOpenStats} className="min-h-12 text-sm text-dim hover:text-ink">弱点を詳しく見る →</button>}

@@ -1,0 +1,109 @@
+import { useState } from 'react';
+import { CHORD_STUDIES } from '../data/chordStudy';
+import { LESSONS } from '../data/lessons';
+import { DRILL_NAMES, type PracticalDrill } from '../data/practicalDrills';
+
+const exercises: { mode: PracticalDrill; hint: string }[] = [
+  { mode: 'beginner', hint: '1日ずつ基礎を身につける' },
+  { mode: 'changes', hint: '4拍ずつ押さえ替える' },
+  { mode: 'pentatonic', hint: '5つの形をつなげる' },
+  { mode: 'backing', hint: '伴奏に合わせて音を選ぶ' },
+  { mode: 'rhythm', hint: '8ビート・16ビート・裏拍' },
+  { mode: 'listening', hint: '種類と進行を聴き分ける' },
+];
+
+const purposes = ['指板暗記', 'コード', 'アドリブ', '耳トレ'];
+const basicExercises = [
+  ['basic', '音名・位置・度数', '指板暗記'],
+  ['triad', 'トライアド', 'コード 和音'],
+  ['chord-tone', 'コードトーン', 'アドリブ'],
+  ['progression', 'コード進行', '伴奏'],
+  ['guide', 'ガイド音', 'コード アドリブ'],
+  ['key-func', 'キー機能', 'コード進行'],
+  ['ear', '音程と明暗の耳トレ', '和音'],
+];
+
+function searchKey(text: string) {
+  return text.normalize('NFKC').toLowerCase().replaceAll('♯', '#').replaceAll('♭', 'b').replace(/\s+/g, '');
+}
+
+export function PracticeLibrary({ start, learn, scales }: {
+  start: (mode: PracticalDrill) => void;
+  learn: (id?: string) => void;
+  scales?: () => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
+  const key = searchKey(query);
+  const matches = (group: string, text: string) =>
+    (category === 'all' || category === group) && searchKey(text).includes(key);
+  const tags: Partial<Record<PracticalDrill, string>> = {
+    pentatonic: '指板暗記 アドリブ', backing: 'アドリブ', listening: '和音', changes: 'セブンス',
+  };
+  const drills = exercises.filter(({ mode, hint }) => matches('play', DRILL_NAMES[mode] + hint + (tags[mode] ?? '')));
+  const basic = basicExercises.filter(([, title, tags]) => matches('play', title + tags));
+  const chords = CHORD_STUDIES.filter(({name}) => matches('chords',
+    name + ' コード ' + (name.includes('/') ? '分数コード' : name.endsWith('7') ? 'セブンス' : '')));
+  const lessons = LESSONS.filter(({ title, chapter }) => matches('lessons', title + chapter));
+  const guides = [
+    ['guides/chord-changes/', 'コードチェンジの手順'],
+    ['guides/pentatonic/', 'ペンタトニックの弾き方'],
+    ['guides/memorize-fretboard/', '指板の覚え方'],
+    ['scales/c-major/', 'Cメジャースケール'],
+    ['scales/dorian/', 'Dドリアン'],
+  ].filter(([, title]) => matches('guides', title));
+  const scaleMap = matches('guides', 'スケール指板マップ');
+  const btn = 'flex min-h-12 items-center justify-between gap-2 text-left text-sm text-ink hover:underline';
+  const all = !key && category === 'all';
+  return <section className="space-y-3" aria-labelledby="library-title">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="library-title" className="font-semibold text-ink">練習と教材</h2>
+      <select aria-label="練習の目的" className="min-h-12 rounded-lg border border-hair bg-panel px-2 text-sm text-ink"
+        value={purposes.includes(query) ? query : ''} onChange={(event) => { setQuery(event.target.value); setCategory('all'); }}>
+        <option value="">目的から選ぶ</option>
+        {purposes.map((purpose) => <option key={purpose}>{purpose}</option>)}
+      </select>
+      <input type="search" aria-label="練習と教材を検索" placeholder="コード名・練習名で検索" value={query}
+        className="min-h-12 w-full rounded-lg border border-hair bg-glass px-3 text-base text-ink placeholder:text-dim sm:w-80"
+        onChange={(e) => { setQuery(e.target.value); setCategory('all'); }} />
+    </div>
+    <div role="group" aria-label="教材の種類" className="flex flex-wrap gap-1">
+      {Object.entries({ all: 'すべて', play: '実践', chords: 'コード', guides: 'ガイド', lessons: '理論' }).map(([id, name]) =>
+        <button key={id} aria-pressed={id === category} onClick={() => setCategory(id)}
+          className={`min-h-12 rounded-lg border px-2 text-sm sm:px-4 ${category === id ? 'border-accent bg-accent-soft text-accent' : 'border-hair bg-panel text-ink'}`}>{name}</button>)}
+    </div>
+    {!drills.length && !basic.length && !chords.length && !guides.length && !lessons.length && !scaleMap &&
+      <p role="status" className="py-3 text-sm text-dim">該当する教材がありません。検索語を短くしてみてください。</p>}
+    {drills.length > 0 && <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+      {drills.map(({ mode, hint }) => <button key={mode} onClick={() => start(mode)}
+        className="flex min-h-16 items-center justify-between gap-3 border-t border-hair py-3 text-left text-ink hover:bg-surface">
+        <span><span className="block font-semibold">{DRILL_NAMES[mode]}</span><span className="text-sm text-dim">{hint}</span></span>
+        <span aria-hidden="true" className="text-dim">→</span>
+      </button>)}
+    </div>}
+    {basic.length > 0 && <details key={'basic' + all} open={!all} className="border-t border-hair">
+      <summary className="min-h-12 cursor-pointer py-3 text-sm text-ink">指板と耳のクイズ <span className="font-mono text-dim">{basic.length}</span></summary>
+      <div className="grid gap-x-6 sm:grid-cols-2">
+        {basic.map(([mode, title]) => <a key={mode} className={btn} href={'/fretboard/?practice=' + mode}>{title} ↗</a>)}
+      </div>
+    </details>}
+    {chords.length > 0 && <details key={'chords' + all} open={!all} className="group border-t border-hair">
+      <summary className="min-h-12 cursor-pointer py-3 text-sm text-ink">コードの押さえ方 <span className="font-mono text-dim">{chords.length}</span></summary>
+      <a className={btn} href={`/fretboard/?chord=${chords[0].slug}`}>コードを聴き比べる ↗</a>
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-10">
+        {chords.map(({slug, name}) => <a key={slug} href={`/fretboard/chords/${slug}/`}
+          className="inline-flex min-h-12 items-center justify-center rounded-lg border border-hair bg-panel font-mono text-sm font-semibold text-ink hover:border-dim">{name}</a>)}
+      </div>
+    </details>}
+    {(guides.length > 0 || scaleMap) && <div className="grid gap-x-6 border-t border-hair sm:grid-cols-2 lg:grid-cols-3">
+      {guides.map(([url, name]) => <a className={btn} key={url} href={'/fretboard/' + url}>{name} ↗</a>)}
+      {scaleMap && <button onClick={scales} className={btn}>スケール指板マップ ↗</button>}
+    </div>}
+    {lessons.length > 0 && <details key={'lessons' + all} open={!all} className="border-t border-hair">
+      <summary className="min-h-12 cursor-pointer py-3 text-sm text-ink">音楽理論のレッスン <span className="font-mono text-dim">{lessons.length}</span></summary>
+      <div className="grid gap-x-6 sm:grid-cols-2">
+        {lessons.map((l) => <button key={l.id} className={btn} onClick={() => learn(l.id)}>{l.title} ↗</button>)}
+      </div>
+    </details>}
+  </section>;
+}

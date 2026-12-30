@@ -12,6 +12,7 @@ import { AM } from './am.mjs';
 import { DM } from './dm.mjs';
 import { EM } from './em.mjs';
 import { SEVENTHS } from './sevenths.mjs';
+import { EXTENDED_CHORDS } from './extended.mjs';
 
 export const CHORDS = [
   {
@@ -252,4 +253,5 @@ export const CHORDS = [
   BM,
   F_SHARP_MINOR,
   ...SEVENTHS,
+  ...EXTENDED_CHORDS,
 ];

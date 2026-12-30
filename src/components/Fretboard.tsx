@@ -1,3 +1,4 @@
+import { useLeftHanded } from '../hooks/useLeftHanded';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { FretMarker } from './FretMarker';
 import { getOpenStringName, getNoteAt, getMidiAt } from '../data/fretboard';
@@ -59,7 +60,7 @@ export function PinnedStringLabels({ scrollContainerRef }: { scrollContainerRef?
   return (
     <svg
       viewBox={`0 0 40 ${totalHeight}`}
-      className="pointer-events-none absolute left-2 top-2 h-[calc(100%-1rem)] w-auto sm:hidden"
+      className="pinned-strings pointer-events-none absolute left-2 top-2 h-[calc(100%-1rem)] w-auto sm:hidden"
       style={{ height, aspectRatio: `40 / ${totalHeight}` }}
       preserveAspectRatio="xMinYMid meet"
       aria-hidden="true"
@@ -116,6 +117,7 @@ export function Fretboard({
 
   // スマホの横スクロール指板で、出題セルが画面外なら中央へ自動スクロール
   const svgRef = useRef<SVGSVGElement>(null);
+  const leftHanded = useLeftHanded();
   const hlString = highlightPosition?.string;
   const hlFret = highlightPosition?.fret ?? focusFret;
   useEffect(() => {
@@ -126,7 +128,8 @@ export function Fretboard({
       if (!el || !svgRef.current) return;
 
       const renderedWidth = svgRef.current.getBoundingClientRect().width;
-      const xPx = (posX(hlFret) / totalWidth) * renderedWidth;
+      const position = posX(hlFret) / totalWidth;
+      const xPx = (leftHanded ? 1 - position : position) * renderedWidth;
       const maxLeft = Math.max(0, el.scrollWidth - el.clientWidth);
       const targetLeft = Math.min(maxLeft, Math.max(0, xPx - el.clientWidth / 2));
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -134,7 +137,7 @@ export function Fretboard({
     });
     return () => window.cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hlString, hlFret, scrollContainerRef, totalWidth]);
+  }, [hlString, hlFret, scrollContainerRef, totalWidth, leftHanded]);
 
   const isHighlighted = (s: number, f: number) =>
     highlightPosition?.string === s && highlightPosition?.fret === f;
@@ -144,6 +147,7 @@ export function Fretboard({
 
   return (
     <svg
+      data-neck=""
       ref={svgRef}
       viewBox={`0 0 ${totalWidth} ${totalHeight}`}
       className="w-full"

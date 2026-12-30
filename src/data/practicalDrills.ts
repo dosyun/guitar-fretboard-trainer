@@ -1,7 +1,11 @@
-export type PracticalDrill = 'changes' | 'pentatonic';
+export const DRILL_NAMES = {
+  changes: 'コードチェンジ', pentatonic: 'ペンタトニック', backing: '伴奏とコードトーン',
+  rhythm: 'リズム', listening: 'コード耳トレ', beginner: '初心者の30日コース',
+};
+export type PracticalDrill = keyof typeof DRILL_NAMES;
 
 export function isPracticalDrill(value: string | null): value is PracticalDrill {
-  return value === 'changes' || value === 'pentatonic';
+  return value !== null && Object.prototype.hasOwnProperty.call(DRILL_NAMES, value);
 }
 
 export function readPracticalDrill(path: string, query: string) {

@@ -5,9 +5,9 @@ import { pathToFileURL } from 'node:url';
 
 type Fret = number | 'x';
 interface Form { id: string; frets: Fret[] }
-interface Chord { slug: string; name: string; tones: { name: string; degree: string }[]; forms: Form[]; related: { name: string; frets: Fret[] }[] }
+interface Chord { slug: string; name: string; bass?: string; tones: { name: string; degree: string }[]; forms: Form[]; related: { name: string; frets: Fret[] }[] }
 
-const SLUGS = ['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor', 'c7', 'g7', 'd7', 'a7', 'e7', 'b7', 'cmaj7', 'am7'];
+const SLUGS = ['f', 'g', 'c', 'd', 'a', 'e', 'b', 'am', 'dm', 'em', 'bm', 'f-sharp-minor', 'c7', 'g7', 'd7', 'a7', 'e7', 'b7', 'cmaj7', 'am7', 'dsus4', 'asus4', 'cadd9', 'gadd9', 'c9', 'e9', 'bdim', 'ddim', 'c-over-e', 'g-over-b'];
 
 const load = async () => ({
   data: await import(pathToFileURL(resolve('scripts/chord-pages/chords.mjs')).href) as { CHORDS: Chord[] },
@@ -74,6 +74,16 @@ const EXPECTED: Record<string, string> = {
   'b7 open': '- B D♯ A B F♯',
   'cmaj7 open': '- C E G B E',
   'am7 open': '- A E G C E',
+  'dsus4 main': '- - D A D G',
+  'asus4 main': '- A E A D E',
+  'cadd9 main': '- C E G D E',
+  'gadd9 main': 'G B D A B G',
+  'c9 main': '- C E B♭ D -',
+  'e9 main': '- E G♯ D F♯ -',
+  'bdim main': '- B F B D -',
+  'ddim main': '- - D A♭ D F',
+  'c-over-e main': 'E C E G C E',
+  'g-over-b main': '- B D G D G',
 };
 
 describe('chord pages (/fretboard/chords/<slug>/)', () => {
@@ -108,7 +118,7 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
 
   it('distinguishes theoretical seventh tones from the fifth omitted in the C7 voicing', async () => {
     const { data, generator } = await load();
-    const sevenths = data.CHORDS.slice(12);
+    const sevenths = data.CHORDS.slice(12, 20);
     expect(sevenths).toHaveLength(8);
     for (const chord of sevenths) expect(chord.tones).toHaveLength(4);
     const c7 = sevenths.find((chord) => chord.slug === 'c7')!;
@@ -153,7 +163,7 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
 
   it('shows the correct major or minor quality and semitones for every chord', async () => {
     const { data, generator } = await load();
-    const semitones: Record<string, number> = { R: 0, '♭3': 3, 3: 4, 5: 7, '♭7': 10, 7: 11 };
+    const semitones: Record<string, number> = { R: 0, 9: 2, '♭3': 3, 3: 4, 4: 5, '♭5': 6, 5: 7, '♭7': 10, 7: 11 };
     const minorRoots: Record<string, string> = { am: 'A', dm: 'D', em: 'E', bm: 'B', 'f-sharp-minor': 'F♯' };
     for (const chord of data.CHORDS) {
       const rootPc = PC[chord.tones[0].name];
@@ -171,7 +181,7 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
         expect(html).toContain(`（${minorRoots[slug]}マイナー）`);
         expect(html).toMatch(/<td>短3度<\/td><td class="num">3<\/td>/);
         expect(html).not.toContain(`${slug[0].toUpperCase()}mメジャー`);
-      } else {
+      } else if (SLUGS.indexOf(slug) < 20) {
         expect(html).toContain(`（${slug.toUpperCase()}メジャー）`);
         expect(html).toMatch(/<td>長3度<\/td><td class="num">4<\/td>/);
       }
@@ -191,7 +201,27 @@ describe('chord pages (/fretboard/chords/<slug>/)', () => {
       expect(switcher).toContain(`<span aria-current="page">${chord.name}</span>`);
     }
     const guide = readFileSync(resolve('guides/memorize-fretboard/index.html'), 'utf8');
-    for (const slug of SLUGS.slice(0, 12)) expect(guide).toContain(`href="/fretboard/chords/${slug}/"`);
+    for (const slug of SLUGS) expect(guide).toContain(`href="/fretboard/chords/${slug}/"`);
+  });
+
+  it('states ninth omissions, diminished thirds and the actual lowest note of each slash chord', async () => {
+    const { data, generator } = await load();
+    const pages = generator.renderChordPages();
+    for (const [slug, fifth] of [['c9', 'G'], ['e9', 'B']]) {
+      const html = pages.find((p) => p.slug === slug)!.html;
+      expect(html).toContain(`5度 ${fifth} を省略`);
+      expect(html).toContain('<td>9度</td><td class="num">14</td>');
+    }
+    for (const slug of ['bdim', 'ddim']) {
+      const chord = data.CHORDS.find((c) => c.slug === slug)!;
+      expect(chord.tones.map((t) => t.degree)).toEqual(['R', '♭3', '♭5']);
+      expect(pages.find((p) => p.slug === slug)!.html).toContain('三和音');
+    }
+    for (const slug of ['c-over-e', 'g-over-b']) {
+      const chord = data.CHORDS.find((c) => c.slug === slug)!;
+      const midis = chord.forms[0].frets.flatMap((fret, i) => fret === 'x' ? [] : [fret + [40, 45, 50, 55, 59, 64][i]]);
+      expect(Math.min(...midis) % 12).toBe(PC[chord.bass!]);
+    }
   });
 
   it('describes Em with six sounding strings and no muted-string instructions', async () => {

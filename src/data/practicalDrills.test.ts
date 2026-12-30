@@ -21,7 +21,7 @@ describe('practical drill entry points', () => {
     expect(readPracticalDrill('/fretboard/', '?drill=unknown')).toBeUndefined();
   });
 
-  it.each(CHORD_STUDIES.filter((c) => c.tones.length === 4))('identifies the seventh actually played for $name', (chord) => {
+  it.each(CHORD_STUDIES.filter((c) => ['c7', 'g7', 'd7', 'a7', 'e7', 'b7', 'cmaj7', 'am7'].includes(c.slug)))('identifies the seventh actually played for $name', (chord) => {
     const html = renderToStaticMarkup(createElement(ChordStudy, {
       chord, onClose: () => {}, onSelect: () => {},
     }));

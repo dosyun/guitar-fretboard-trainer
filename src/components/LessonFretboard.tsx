@@ -58,7 +58,7 @@ export function LessonFretboard({ root, tones, maxFret = 7 }: LessonFretboardPro
           </button>
         )}
       </div>
-      <svg viewBox={`0 0 ${totalWidth} ${totalHeight}`} className="w-full" style={{ minWidth: `${maxFret * 46}px` }}>
+      <svg data-neck="" viewBox={`0 0 ${totalWidth} ${totalHeight}`} className="w-full" style={{ minWidth: `${maxFret * 46}px` }}>
       <rect
         x={PADDING_LEFT}
         y={PADDING_TOP - STRING_SPACING / 2}

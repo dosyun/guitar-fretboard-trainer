@@ -248,7 +248,8 @@ export function getCourseMisses(limit: number): PracticeAttempt[] {
 
 /** すべての練習データを消去する (設定のリセット用)。 */
 export function clearPracticeData(): void {
-  [ATTEMPTS_KEY, CELLS_KEY, DEGREES_KEY, SESSIONS_KEY, 'gft-course-v1'].forEach((k) => {
+  [ATTEMPTS_KEY, CELLS_KEY, DEGREES_KEY, SESSIONS_KEY, STREAK_KEY, 'gft-course-v1',
+    'gft-drills-v1', 'gft-recent-v1', 'gft-beginner-v1'].forEach((k) => {
     try {
       localStorage.removeItem(k);
     } catch {

@@ -1,6 +1,9 @@
+import { createPerformanceClock } from './performanceClock';
+
 export interface ChordChangePair {
   id: string;
-  chords: readonly [string, string];
+  chords: readonly string[];
+  level?: 'beginner' | 'intermediate' | 'advanced';
   advice: string;
 }
 
@@ -11,48 +14,31 @@ export const CHORD_CHANGE_PAIRS: readonly ChordChangePair[] = [
   { id: 'a-am', chords: ['a', 'am'], advice: 'A→Am：4弦2フレットと3弦2フレットは共通ですが、指の入れ替えが必要です。Amでは中指を4弦、薬指を3弦に置き、人差し指を2弦1フレットへ運びます。6弦は弾きません。' },
   { id: 'd-dm', chords: ['d', 'dm'], advice: 'D→Dm：薬指は2弦3フレットに残します。人差し指を1弦1フレット、中指を3弦2フレットへ入れ替えます。どちらも4弦から弾きます。' },
   { id: 'g7-c', chords: ['g7', 'c'], advice: 'G7→C：人差し指は1フレットのまま1弦から2弦へ動かします。中指を4弦2フレット、薬指を5弦3フレットへ運び、Cでは6弦を弾かないようにします。' },
+  { id: 'open-em-am-c-g', level: 'beginner', chords: ['em', 'am', 'c', 'g'], advice: '開放コードを4拍ずつ保ちます。最後のGから最初のEmへ戻る動きも確認します。' },
+  { id: 'open-e-a-d-a', level: 'beginner', chords: ['e', 'a', 'd', 'a'], advice: 'Eは6弦、Aは5弦、Dは4弦から弾きます。コードを替えるときに、弾き始める弦も確認します。' },
+  { id: 'barre-c-f-dm-g7', level: 'intermediate', chords: ['c', 'f', 'dm', 'g7'], advice: 'Fで人差し指のバレーを作り、Dmでは力を緩めます。音が詰まる区間だけを取り出して練習します。' },
+  { id: 'barre-g-bm-c-d', level: 'intermediate', chords: ['g', 'bm', 'c', 'd'], advice: 'Bmのバレーへ移る前に2フレットの位置を見ます。BmとCでは弾き始める5弦を保ちます。' },
+  { id: 'seventh-am7-d7-g-cmaj7', level: 'advanced', chords: ['am7', 'd7', 'g', 'cmaj7'], advice: '7thコードを含む4つの形を往復します。次のコードを先読みし、弾かない弦を毎回確認します。' },
+  { id: 'barre-f-bm-e-a', level: 'advanced', chords: ['f', 'bm', 'e', 'a'], advice: '6弦ルートのFから5弦ルートのBmへ移ります。バレーを緩めてから次の位置へ運びます。' },
 ];
 
 export const CHORD_CHANGE_COUNT = 8;
 export const CHORD_CHANGE_BEATS = (CHORD_CHANGE_COUNT + 1) * 4;
 
-export function chordChangeFrame(tick: number) {
+export function chordChangeFrame(tick: number, chordCount = 2) {
   const bounded = Math.max(0, Math.min(Math.floor(tick), CHORD_CHANGE_BEATS - 1));
   const changes = Math.floor(bounded / 4);
-  return { chordIndex: changes % 2, beat: bounded % 4 + 1, changes };
+  return { chordIndex: changes % chordCount, beat: bounded % 4 + 1, changes };
 }
 
-/** A paused beat retains its display; resume waits one full beat before advancing. */
+/** Includes the wrap from the final chord back to the first. */
+export function chordChangeSection(chords: readonly string[], index: number | null) {
+  if (index === null) return [...chords];
+  const bounded = Math.max(0, Math.min(Math.floor(index), chords.length - 1));
+  return [chords[bounded], chords[(bounded + 1) % chords.length]];
+}
+
+/** Compatibility wrapper; the common clock retains the remaining beat on pause. */
 export function createChordChangeClock(onBeat: (tick: number) => void, onFinish: () => void) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let tick = -1;
-  let bpm = 60;
-  let running = false;
-  const pause = () => {
-    running = false;
-    clearTimeout(timer);
-    timer = undefined;
-  };
-  const advance = () => {
-    if (!running) return;
-    tick += 1;
-    if (tick >= CHORD_CHANGE_BEATS) {
-      pause();
-      onFinish();
-      return;
-    }
-    onBeat(tick);
-    if (running) timer = setTimeout(advance, 60000 / bpm);
-  };
-  return {
-    start(tempo: number) {
-      if (running || !Number.isFinite(tempo) || tempo < 30 || tempo > 180) return;
-      bpm = tempo;
-      running = true;
-      if (tick < 0) advance();
-      else timer = setTimeout(advance, 60000 / bpm);
-    },
-    pause,
-    reset() { pause(); tick = -1; },
-  };
+  return createPerformanceClock({ totalBeats: CHORD_CHANGE_BEATS, onBeat: (tick) => onBeat(tick), onFinish });
 }

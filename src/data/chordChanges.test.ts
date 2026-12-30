@@ -6,7 +6,7 @@ afterEach(() => vi.useRealTimers());
 
 describe('chord changes', () => {
   it('uses the six requested open chord pairs with playable shapes', () => {
-    expect(CHORD_CHANGE_PAIRS.map((pair) => pair.id)).toEqual(['c-am', 'g-d', 'em-e', 'a-am', 'd-dm', 'g7-c']);
+    expect(CHORD_CHANGE_PAIRS.slice(0, 6).map((pair) => pair.id)).toEqual(['c-am', 'g-d', 'em-e', 'a-am', 'd-dm', 'g7-c']);
     for (const pair of CHORD_CHANGE_PAIRS) {
       for (const slug of pair.chords) expect(findChordStudy(slug)?.midis.length).toBeGreaterThanOrEqual(4);
     }
@@ -59,5 +59,37 @@ describe('chord changes', () => {
     vi.advanceTimersByTime(1000);
     expect(beat.mock.calls.map(([tick]) => tick)).toEqual([0, 1]);
     clock.reset();
+  });
+});
+
+
+// Confirm cyclic transitions independently of the visible current/next diagrams.
+import { chordChangeSection } from './chordChanges';
+import { readFileSync } from 'node:fs';
+import { localizeSource } from '../i18n/source';
+import { chordChangesEnglish } from '../i18n/chordChanges';
+
+describe('4コード循環と区間反復', () => {
+  it('各難易度に複数の4コード練習を用意し、全コードの押さえ方を解決できる', () => {
+    for (const level of ['beginner', 'intermediate', 'advanced']) {
+      const cycles = CHORD_CHANGE_PAIRS.filter((pair) => pair.level === level);
+      expect(cycles.length).toBeGreaterThanOrEqual(2);
+      for (const pair of cycles) {
+        expect(pair.chords).toHaveLength(4);
+        expect(new Set(pair.chords).size).toBeGreaterThanOrEqual(3);
+        for (const slug of pair.chords) expect(findChordStudy(slug)).toBeDefined();
+      }
+    }
+  });
+  it('最後から最初への区間を2コードの往復にし、全体では4コードを循環する', () => {
+    const chords = ['em', 'am', 'c', 'g'];
+    expect(chordChangeSection(chords, null)).toEqual(chords);
+    expect(chordChangeSection(chords, 3)).toEqual(['g', 'em']);
+    expect([0, 4, 8, 12, 16].map((tick) => chordChangeFrame(tick, 4).chordIndex)).toEqual([0, 1, 2, 3, 0]);
+  });
+  it('画面と練習の説明に英語辞書の抜けがない', () => {
+    for (const file of ['src/components/ChordChangePractice.tsx', 'src/data/chordChanges.ts']) {
+      for (const key of localizeSource(readFileSync(file, 'utf8'), file).messages) expect(chordChangesEnglish[key], key).toBeDefined();
+    }
   });
 });
