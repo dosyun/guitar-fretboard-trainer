@@ -1,3 +1,4 @@
+import { lastPlan, planLink, readProgress } from '../data/goalProgress';
 import { PracticeLibrary } from './PracticeLibrary';
 import { drillHistory, recentActivity } from '../data/drillHistory';
 import { getNoteAt } from '../data/fretboard';
@@ -84,6 +85,8 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
   const worst = [...metrics].filter((m) => m.n >= 2).sort((a, b) => weakness(b) - weakness(a))[0];
   const japanese = currentLanguageUrl() === '/fretboard/';
   const recent = japanese ? recentActivity() : undefined;
+  const plan = japanese ? lastPlan() : undefined;
+  const progress = plan && readProgress(plan);
   const drills = japanese ? drillHistory() : [];
   const weekly = japanese ? weeklyProgress(getAllAttempts(), drills) : undefined;
   const today = japanese && goal;
@@ -161,9 +164,13 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
         </div>
       </section>
 
-      {japanese && (recent || weekly?.activeDays || drills.length > 0 || worst) ? (
+      {japanese && (plan || recent || weekly?.activeDays || drills.length > 0 || worst) ? (
         <div className="divide-y divide-hair border-y border-hair">
-          {recent && <a className="flex min-h-14 items-center justify-between gap-3 py-3 text-sm hover:underline" href={'/fretboard/' + recent.query}>
+          {plan && progress && <a href={planLink(plan.id)} className="flex min-h-14 items-center justify-between gap-3 py-3 text-sm hover:underline">
+            <span className="text-dim">{progress.done.length === plan.count ? '修了したコース' : 'コースの続き'}</span>
+            <span className="text-right text-ink">{plan.title} <span className="font-mono text-accent">{progress.done.length === plan.count ? '復習' : `第${progress.day}日`}</span> →</span>
+          </a>}
+          {recent && (!plan || recent.query !== '?drill=courses') && <a className="flex min-h-14 items-center justify-between gap-3 py-3 text-sm hover:underline" href={'/fretboard/' + recent.query}>
             <span className="shrink-0 text-dim">前回の続き</span><span className="text-ink">{recent.title} →</span>
           </a>}
           {weekly && (weekly.activeDays > 0 || drills.length > 0) && <button onClick={onOpenStats} className="flex min-h-12 w-full items-center justify-between gap-2 text-sm">

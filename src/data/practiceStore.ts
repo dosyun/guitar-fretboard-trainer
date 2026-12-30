@@ -9,6 +9,7 @@
  *  - CellStat 集計 (ヒートマップ/弱点用、音名認識のみ)
  *  - SessionSummary (結果画面/前回比用)
  */
+import { PLAN_KEYS } from './goalProgress';
 import type {
   PracticeAttempt,
   SessionSummary,
@@ -249,7 +250,7 @@ export function getCourseMisses(limit: number): PracticeAttempt[] {
 /** すべての練習データを消去する (設定のリセット用)。 */
 export function clearPracticeData(): void {
   [ATTEMPTS_KEY, CELLS_KEY, DEGREES_KEY, SESSIONS_KEY, STREAK_KEY, 'gft-course-v1',
-    'gft-drills-v1', 'gft-recent-v1', 'gft-beginner-v1'].forEach((k) => {
+    'gft-drills-v1', 'gft-recent-v1', 'gft-beginner-v1', 'gft-techniques-v1', ...PLAN_KEYS].forEach((k) => {
     try {
       localStorage.removeItem(k);
     } catch {

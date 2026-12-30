@@ -1,5 +1,6 @@
 import { intervalLabel } from '../i18n';
 import { WeeklyProgress } from './WeeklyProgress';
+import { CourseProgress } from './CourseProgress';
 import { DrillLog } from './DrillLog';
 import { useState } from 'react';
 import { Segmented } from 'antd';
@@ -62,6 +63,7 @@ export function StatsPage({ maxFret, accidental, onDrill, onDrillString, onDrill
       </div>
 
       <WeeklyProgress attempts={attempts} />
+      <CourseProgress />
       <DrillLog />
       {!hasData ? (
         <div className="border-t border-hair pt-6 text-center space-y-3">

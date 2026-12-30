@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import { CHORD_STUDIES } from '../data/chordStudy';
 import { chordMatches, progressionMatch, searchKey } from '../data/librarySearch';
+import { GOAL_PLANS, planLink } from '../data/goalProgress';
+import { TECHNIQUES } from '../data/techniques';
 import { LESSONS } from '../data/lessons';
 import { DRILL_NAMES, type PracticalDrill } from '../data/practicalDrills';
 
 const exercises: { mode: PracticalDrill; hint: string }[] = [
+  { mode: 'courses', hint: '7つの目標から選ぶ日別課題' },
+  { mode: 'techniques', hint: '8つの奏法をTAB譜で反復' },
   { mode: 'beginner', hint: '1日ずつ基礎を身につける' },
   { mode: 'changes', hint: '4拍ずつ押さえ替える' },
   { mode: 'pentatonic', hint: '5つの形をつなげる' },
@@ -14,7 +18,7 @@ const exercises: { mode: PracticalDrill; hint: string }[] = [
   { mode: 'listening', hint: '種類と進行を聴き分ける' },
 ];
 
-const purposes = ['指板暗記', 'コード', 'アドリブ', '耳トレ'];
+const purposes = ['指板暗記', 'コード', 'アドリブ', '耳トレ', '奏法', 'コース'];
 const basicExercises = [
   ['basic', '音名・位置・度数', '指板暗記'],
   ['triad', 'トライアド', 'コード 和音'],
@@ -44,6 +48,8 @@ export function PracticeLibrary({ start, learn, scales }: {
     (category === 'all' || category === group) && searchKey(text).includes(key);
   const progression = category === 'all' || category === 'play' ? progressionMatch(query) : undefined;
   const quick = key || category === 'play' ? shortcuts.filter(([, , title, tags]) => matches('play', title + tags)) : [];
+  const techniques = key ? TECHNIQUES.filter(t => matches('play', t.title + ' 奏法 テクニック ' + t.symbols)) : [];
+  const courses = key ? GOAL_PLANS.filter(p => matches('play', p.title + ' コース ' + p.tags)) : [];
   const tags: Partial<Record<PracticalDrill, string>> = {
     phrases: 'アドリブ タブ譜 ブルーノート 着地音', pentatonic: '指板暗記 アドリブ', backing: 'アドリブ', listening: '和音', changes: 'セブンス',
   };
@@ -69,7 +75,7 @@ export function PracticeLibrary({ start, learn, scales }: {
         <option value="">目的から選ぶ</option>
         {purposes.map((purpose) => <option key={purpose}>{purpose}</option>)}
       </select>
-      <input type="search" aria-label="練習と教材を検索" placeholder="C→G、ブルース、TAB譜など" value={query}
+      <input type="search" aria-label="練習と教材を検索" placeholder="C→G、スライド、ジャズなど" value={query}
         className="min-h-12 w-full rounded-lg border border-hair bg-glass px-3 text-base text-ink placeholder:text-dim sm:w-80"
         onChange={(e) => { setQuery(e.target.value); setCategory('all'); }} />
     </div>
@@ -85,7 +91,14 @@ export function PracticeLibrary({ start, learn, scales }: {
     {quick.length > 0 && <div className="grid gap-x-6 sm:grid-cols-2">
       {quick.map(([mode, preset, title]) => <a key={preset} className={btn + ' border-t border-hair'} href={'/fretboard/?drill=' + mode + '&preset=' + preset}>{title} ↗</a>)}
     </div>}
-    {!quick.length && !progression && !drills.length && !basic.length && !chords.length && !guides.length && !lessons.length && !scaleMap &&
+    {(techniques.length > 0 || courses.length > 0) && <div className="grid gap-x-6 sm:grid-cols-2">
+      {techniques.map(t => <a className={btn + ' border-t border-hair'} key={t.id}
+        href={'/fretboard/?drill=techniques&preset=' + t.id}>{t.title}<span className="font-mono text-xs text-dim">TAB ↗</span></a>)}
+      {courses.map(p => <a className={btn + ' border-t border-hair'} key={p.id} href={planLink(p.id)}>
+        {p.title}<span className="shrink-0 font-mono text-xs text-dim">{`${p.count}日間`} ↗</span>
+      </a>)}
+    </div>}
+    {!techniques.length && !courses.length && !quick.length && !progression && !drills.length && !basic.length && !chords.length && !guides.length && !lessons.length && !scaleMap &&
       <p role="status" className="py-3 text-sm text-dim">該当する教材がありません。検索語を短くしてみてください。</p>}
     {drills.length > 0 && <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
       {drills.map(({ mode, hint }) => <button key={mode} onClick={() => start(mode)}

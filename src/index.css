@@ -46,8 +46,8 @@ html.play-full main { padding: max(.25rem, env(safe-area-inset-top)) max(.75rem,
   main[data-performance] .pentatonic-board button { height: clamp(2rem, 10dvh, 3rem); }
   main[data-performance] .play-deck > .change-options { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .change-options label:last-child { grid-column: span 2; }
-  main[data-performance] > section > div:first-child { display: none; }
-  main[data-performance] > section > div:nth-child(2) { margin-top: 0; }
+  main[data-performance]:not([data-performance="courses"]) > section > div:first-child { display: none; }
+  main[data-performance]:not([data-performance="courses"]) > section > div:nth-child(2) { margin-top: 0; }
   main[data-performance="listening"] .grid.grid-cols-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   main[data-performance="changes"] .play-deck:not(.is-playing) > :nth-child(3) { grid-row: 2; }
   main[data-performance="changes"] .play-deck:not(.is-playing) > :nth-child(4) { grid-row: 3; }
@@ -210,6 +210,14 @@ summary:focus-visible,
   .phrase-deck > :nth-child(n+7) { grid-column: 1 / -1; }
 }
 @media (max-height: 500px) and (min-width: 600px) {
+  main[data-performance="techniques"] .technique-deck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: .375rem;
+    gap: .25rem .75rem;
+  }
+  .technique-deck > :nth-child(2) { grid-area: 1 / 1; }
+  .technique-deck > :nth-child(3) { grid-area: 2 / 1 / 5; }
+  .technique-deck > p { grid-column: 1 / -1; }
   main[data-performance="phrases"] .phrase-deck { padding: .25rem; gap: .25rem .75rem; }
   .phrase-board svg { max-height: 19dvh; }
 }

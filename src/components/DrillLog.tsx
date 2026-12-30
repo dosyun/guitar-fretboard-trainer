@@ -1,6 +1,12 @@
 import { drillHistory } from '../data/drillHistory';
+import { TECHNIQUES } from '../data/techniques';
 import { DRILL_NAMES } from '../data/practicalDrills';
 import { currentLanguageUrl } from '../i18n';
+
+function historyLink(mode: string, label: string) {
+  const technique = mode === 'techniques' && TECHNIQUES.find(item => item.title === label);
+  return '/fretboard/?drill=' + mode + (technique ? '&preset=' + technique.id : '');
+}
 
 export function DrillLog() {
   const records = drillHistory();
@@ -16,7 +22,7 @@ export function DrillLog() {
       <ul className="divide-y divide-hair">
         {records.slice(0, 10).map(({ mode, at, label, seconds, count, correct, bpm, completed }, idx) => (
           <li key={at + '-' + idx}>
-            <a className="flex min-h-12 items-center justify-between gap-2 py-3 hover:underline" href={`/fretboard/?drill=${mode}`}>
+            <a className="flex min-h-12 items-center justify-between gap-2 py-3 hover:underline" href={historyLink(mode, label)}>
               <span className="min-w-0 text-sm text-ink">
                 <span className="block text-xs text-dim">{new Date(at).toLocaleDateString('ja-JP')} · {DRILL_NAMES[mode]}</span>
                 {label}

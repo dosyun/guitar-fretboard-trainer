@@ -1,3 +1,5 @@
+import { goalCoursesEnglish } from './goalCourses';
+import { techniquesEnglish } from './techniques';
 import { beginnerCourseEnglish } from './beginnerCourse';
 import { chordChangesEnglish } from './chordChanges';
 import { performancePracticeEnglish } from './performancePractice';
@@ -45,6 +47,8 @@ const en: Record<string, string> = {
   ...phrasePracticeEnglish,
   ...listeningPracticeEnglish,
   ...beginnerCourseEnglish,
+  ...goalCoursesEnglish,
+  ...techniquesEnglish,
   ...practiceLibraryEnglish,
   ...pentatonicPracticeEnglish,
   ...chordStudyEnglish,
