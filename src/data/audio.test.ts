@@ -31,6 +31,14 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('scheduled audio', () => {
+  it('短いシャッフル和音は指定した長さで終了し、取消もできる', async () => {
+    const audio = await import('./audio');
+    const cancel = audio.scheduleChord([45, 52, 55], 12, 0.2, 0.35);
+    expect(oscillators.map((osc) => osc.start.mock.calls[0][0])).toEqual([12, 12, 12]);
+    for (const osc of oscillators) expect(osc.stop.mock.calls[0][0]).toBeCloseTo(12.25);
+    cancel();
+    expect(oscillators.every((osc) => osc.stop.mock.calls.at(-1)?.length === 0)).toBe(true);
+  });
   it('uses absolute audio times and cancels every reserved source', async () => {
     const audio = await import('./audio');
     expect(audio.getAudioTime()).toBe(10);

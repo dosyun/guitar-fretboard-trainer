@@ -7,6 +7,9 @@ export interface DrillResult {
   count: number;
   seconds: number;
   correct?: number;
+  /** クリックの設定と予定した反復を最後まで再生したか。演奏精度の判定には使わない。 */
+  bpm?: number;
+  completed?: boolean;
 }
 
 type Completed = DrillResult & { at: number };
@@ -17,6 +20,8 @@ function valid(item: Completed): boolean {
   return !!item && isPracticalDrill(item.mode) && typeof item.label === 'string'
     && Number.isInteger(item.count) && item.count > 0 && Number.isFinite(item.at)
     && Number.isFinite(item.seconds) && item.seconds >= 0
+    && (item.bpm === undefined || (Number.isInteger(item.bpm) && item.bpm > 0 && item.bpm <= 400))
+    && (item.completed === undefined || typeof item.completed === 'boolean')
     && (item.correct === undefined || (Number.isInteger(item.correct) && item.correct >= 0 && item.correct <= item.count));
 }
 

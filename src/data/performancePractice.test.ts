@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { BACKING_EXERCISES, RHYTHM_PATTERNS, backingFrame, rhythmStep } from './performancePractice';
+import { BACKING_EXERCISES, BLUES_CHORDS, CUSTOM_CHORD_OPTIONS, DEFAULT_CUSTOM_CHORDS, RHYTHM_PATTERNS, backingFrame, loadCustomChords, parseTemporaryChords, rhythmStep, saveCustomChords, shufflePulse, validateCustomChords } from './performancePractice';
 import { localizeSource } from '../i18n/source';
 import { performancePracticeEnglish } from '../i18n/performancePractice';
 
 const tuning = [40, 45, 50, 55, 59, 64];
+afterEach(() => vi.unstubAllGlobals());
 
 describe('リズムの細分とストローク', () => {
   it('8ビートは1小節8回のダウンとアップを交互に指示する', () => {
@@ -26,6 +27,56 @@ describe('リズムの細分とストローク', () => {
     expect(steps.filter((step) => step.strum)).toHaveLength(4);
     expect(steps.filter((step) => step.strum).every((step) => !step.down && step.label === '&')).toBe(true);
     expect(steps.filter((step) => !step.strum).map((step) => step.label)).toEqual(['1', '2', '3', '4']);
+  });
+  it('ストロークは手の交互運動を保ち、空振り・アクセント・ミュートを指定する', () => {
+    const steps = Array.from({ length: 8 }, (_, tick) => rhythmStep(tick, 3));
+    expect(steps.map((step) => step.down)).toEqual([true, false, true, false, true, false, true, false]);
+    expect(steps.filter((step) => !step.strum).map((step) => step.label)).toEqual(['&', '3']);
+    expect(steps.filter((step) => step.accent).map((step) => step.label)).toEqual(['2', '4']);
+    expect(steps.filter((step) => step.mute).map((step) => step.label)).toEqual(['4']);
+    expect(rhythmStep(8, 3)).toEqual(steps[0]);
+  });
+});
+
+describe('自作進行と12小節ブルース', () => {
+  it('シャッフルは三連符の真ん中を休み、長短2対1の和音を拍に収める', () => {
+    expect(shufflePulse(1, 120)).toBeNull();
+    expect(shufflePulse(2, 120)?.duration).toBeCloseTo(0.5 / 3 * 0.8);
+    expect(shufflePulse(0, 120)?.duration).toBeCloseTo(shufflePulse(2, 120)!.duration * 2);
+    expect(shufflePulse(0, 120)?.accent).toBe(true);
+    expect(shufflePulse(3, 120)?.accent).toBe(false);
+    expect(shufflePulse(12, 120)?.accent).toBe(true);
+    expect(shufflePulse(0, 60)!.duration).toBeCloseTo(shufflePulse(0, 120)!.duration * 2);
+  });
+  it('30コードから2〜8個を保存し、順番と重複を保って読み戻す', () => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value) });
+    expect(CUSTOM_CHORD_OPTIONS).toHaveLength(30);
+    for (const chord of CUSTOM_CHORD_OPTIONS) {
+      saveCustomChords([chord.slug, 'c', chord.slug]);
+      expect(loadCustomChords()).toEqual([chord.slug, 'c', chord.slug]);
+      expect(backingFrame(8, 0, 'root', loadCustomChords()).chord.slug).toBe(chord.slug);
+      expect(backingFrame(12, 0, 'root', loadCustomChords()).chord.slug).toBe(chord.slug);
+    }
+    expect(validateCustomChords(Array(8).fill('am'))).toHaveLength(8);
+  });
+  it.each([null, ['c'], Array(9).fill('c'), ['c', 'invalid'], { chords: ['c', 'g'] }])('破損した保存値 %j は既定の進行へ戻す', (value) => {
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(value) });
+    expect(loadCustomChords()).toEqual(DEFAULT_CUSTOM_CHORDS);
+  });
+  it('保存拒否と不正なJSONでも練習を使える', () => {
+    vi.stubGlobal('localStorage', { getItem: () => '{', setItem: () => { throw new Error('blocked'); } });
+    expect(loadCustomChords()).toEqual(DEFAULT_CUSTOM_CHORDS);
+    expect(() => saveCustomChords(['c', 'g'])).not.toThrow();
+  });
+  it('ブルースの12小節の現在と次を保ち、13小節目はA7へ戻る', () => {
+    expect(BLUES_CHORDS.map((_, bar) => backingFrame(bar * 4, 0, 'third', BLUES_CHORDS).chord.name)).toEqual(['A7', 'A7', 'A7', 'A7', 'D7', 'D7', 'A7', 'A7', 'E7', 'D7', 'A7', 'E7']);
+    expect(backingFrame(47, 0, 'root', BLUES_CHORDS).next.name).toBe('A7');
+    expect(backingFrame(48, 0, 'root', BLUES_CHORDS).index).toBe(0);
+  });
+  it('検索からの一時進行は2〜8個の既知コードのみ受け入れる', () => {
+    expect(parseTemporaryChords('play:c,g,am,f')).toEqual(['c', 'g', 'am', 'f']);
+    for (const value of [undefined, 'custom', 'play:c', 'play:c,unknown', 'play:c,g,', 'play:' + Array(9).fill('c').join(',')]) expect(parseTemporaryChords(value)).toBeNull();
   });
 });
 

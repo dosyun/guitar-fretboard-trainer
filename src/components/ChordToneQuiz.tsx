@@ -1,5 +1,7 @@
 import { phrase, intervalLabel } from '../i18n';
 import { useState, useRef } from 'react';
+import { usePracticeSetting } from '../hooks/usePracticeSetting';
+import { PRACTICE_ROOTS } from '../data/practiceSettings';
 import { Segmented } from 'antd';
 import { Fretboard } from './Fretboard';
 import { RootSelector } from './RootSelector';
@@ -22,8 +24,8 @@ interface ChordToneQuizProps {
 }
 
 export function ChordToneQuiz({ accidental, maxFret, onLearn }: ChordToneQuizProps) {
-  const [root, setRoot] = useState<NoteName>('D');
-  const [typeId, setTypeId] = useState('m7');
+  const [root, setRoot] = usePracticeSetting<NoteName>('chord-tone-root', 'D', PRACTICE_ROOTS);
+  const [typeId, setTypeId] = usePracticeSetting('chord-tone-type', 'm7', CHORD_TYPES.map((chord) => chord.id));
   const [started, setStarted] = useState(false);
   const [target, setTarget] = useState<{ deg: string; note: string; st: number; root: string } | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);

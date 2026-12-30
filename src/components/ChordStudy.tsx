@@ -148,6 +148,9 @@ export function ChordStudy({ chord, onSelect, onClose }: {
           </table>
         </div>
         {changedStrings.length === 0 && <p className="mt-2 text-sm text-dim">同じ押さえ方です。</p>}
+        <a className="mt-3 flex min-h-12 items-center justify-center rounded-lg border border-hair bg-panel px-3 text-sm font-semibold text-ink" href={'/fretboard/?drill=backing&preset=play:' + chord.slug + ',' + comparison.slug}>
+          {`${chord.name}と${comparison.name}を交互に弾く`} ↗
+        </a>
         <p role="status" aria-live="polite" className="mt-2 min-h-6 text-sm text-ink">{playedComparison ? `${playedComparison}を再生しました。` : '左右の再生ボタンで、和音を交互に聴き比べられます。'}</p>
       </section>
       <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm underline-offset-4">

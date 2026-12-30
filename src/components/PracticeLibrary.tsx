@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CHORD_STUDIES } from '../data/chordStudy';
+import { chordMatches, progressionMatch, searchKey } from '../data/librarySearch';
 import { LESSONS } from '../data/lessons';
 import { DRILL_NAMES, type PracticalDrill } from '../data/practicalDrills';
 
@@ -7,8 +8,9 @@ const exercises: { mode: PracticalDrill; hint: string }[] = [
   { mode: 'beginner', hint: '1日ずつ基礎を身につける' },
   { mode: 'changes', hint: '4拍ずつ押さえ替える' },
   { mode: 'pentatonic', hint: '5つの形をつなげる' },
-  { mode: 'backing', hint: '伴奏に合わせて音を選ぶ' },
-  { mode: 'rhythm', hint: '8ビート・16ビート・裏拍' },
+  { mode: 'phrases', hint: '伴奏に合わせてフレーズを弾く' },
+  { mode: 'backing', hint: '自作の進行・12小節ブルース' },
+  { mode: 'rhythm', hint: 'ストローク・8ビート・16ビート・裏拍' },
   { mode: 'listening', hint: '種類と進行を聴き分ける' },
 ];
 
@@ -23,9 +25,12 @@ const basicExercises = [
   ['ear', '音程と明暗の耳トレ', '和音'],
 ];
 
-function searchKey(text: string) {
-  return text.normalize('NFKC').toLowerCase().replaceAll('♯', '#').replaceAll('♭', 'b').replace(/\s+/g, '');
-}
+const shortcuts = [
+  ['backing', 'custom', 'コード進行を作る', 'カスタム 自作 自由 伴奏'],
+  ['backing', 'blues', '12小節ブルース', 'シャッフル ブルース A7 D7 E7'],
+  ['rhythm', 'stroke', 'ストローク練習', '空振り アクセント ミュート カッティング ダウン アップ'],
+  ['changes', 'barre', 'Fのバレーコード練習', 'セーハ'],
+];
 
 export function PracticeLibrary({ start, learn, scales }: {
   start: (mode: PracticalDrill) => void;
@@ -37,13 +42,14 @@ export function PracticeLibrary({ start, learn, scales }: {
   const key = searchKey(query);
   const matches = (group: string, text: string) =>
     (category === 'all' || category === group) && searchKey(text).includes(key);
+  const progression = category === 'all' || category === 'play' ? progressionMatch(query) : undefined;
+  const quick = key || category === 'play' ? shortcuts.filter(([, , title, tags]) => matches('play', title + tags)) : [];
   const tags: Partial<Record<PracticalDrill, string>> = {
-    pentatonic: '指板暗記 アドリブ', backing: 'アドリブ', listening: '和音', changes: 'セブンス',
+    phrases: 'アドリブ タブ譜 ブルーノート 着地音', pentatonic: '指板暗記 アドリブ', backing: 'アドリブ', listening: '和音', changes: 'セブンス',
   };
   const drills = exercises.filter(({ mode, hint }) => matches('play', DRILL_NAMES[mode] + hint + (tags[mode] ?? '')));
   const basic = basicExercises.filter(([, title, tags]) => matches('play', title + tags));
-  const chords = CHORD_STUDIES.filter(({name}) => matches('chords',
-    name + ' コード ' + (name.includes('/') ? '分数コード' : name.endsWith('7') ? 'セブンス' : '')));
+  const chords = category === 'all' || category === 'chords' ? CHORD_STUDIES.filter(({ name }) => chordMatches(name, key)) : [];
   const lessons = LESSONS.filter(({ title, chapter }) => matches('lessons', title + chapter));
   const guides = [
     ['guides/chord-changes/', 'コードチェンジの手順'],
@@ -63,7 +69,7 @@ export function PracticeLibrary({ start, learn, scales }: {
         <option value="">目的から選ぶ</option>
         {purposes.map((purpose) => <option key={purpose}>{purpose}</option>)}
       </select>
-      <input type="search" aria-label="練習と教材を検索" placeholder="コード名・練習名で検索" value={query}
+      <input type="search" aria-label="練習と教材を検索" placeholder="C→G、ブルース、TAB譜など" value={query}
         className="min-h-12 w-full rounded-lg border border-hair bg-glass px-3 text-base text-ink placeholder:text-dim sm:w-80"
         onChange={(e) => { setQuery(e.target.value); setCategory('all'); }} />
     </div>
@@ -72,7 +78,14 @@ export function PracticeLibrary({ start, learn, scales }: {
         <button key={id} aria-pressed={id === category} onClick={() => setCategory(id)}
           className={`min-h-12 rounded-lg border px-2 text-sm sm:px-4 ${category === id ? 'border-accent bg-accent-soft text-accent' : 'border-hair bg-panel text-ink'}`}>{name}</button>)}
     </div>
-    {!drills.length && !basic.length && !chords.length && !guides.length && !lessons.length && !scaleMap &&
+    {progression && <a className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-accent bg-accent-soft px-3 py-2 text-sm text-accent" href={progression.href}>
+      <span className="font-mono">{progression.title}</span>
+      <span className="shrink-0">{progression.changes ? '反復練習を開く' : 'この順で伴奏する'} ↗</span>
+    </a>}
+    {quick.length > 0 && <div className="grid gap-x-6 sm:grid-cols-2">
+      {quick.map(([mode, preset, title]) => <a key={preset} className={btn + ' border-t border-hair'} href={'/fretboard/?drill=' + mode + '&preset=' + preset}>{title} ↗</a>)}
+    </div>}
+    {!quick.length && !progression && !drills.length && !basic.length && !chords.length && !guides.length && !lessons.length && !scaleMap &&
       <p role="status" className="py-3 text-sm text-dim">該当する教材がありません。検索語を短くしてみてください。</p>}
     {drills.length > 0 && <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
       {drills.map(({ mode, hint }) => <button key={mode} onClick={() => start(mode)}

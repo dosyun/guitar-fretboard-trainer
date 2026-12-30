@@ -4,6 +4,25 @@ import { createPerformanceClock } from './performanceClock';
 afterEach(() => vi.useRealTimers());
 
 describe('演奏用の共通時計', () => {
+  it('反復再生は32拍を越えて続き、三連分割も停止・再開で位置を保つ', () => {
+    vi.useFakeTimers();
+    const beat = vi.fn();
+    const finish = vi.fn();
+    const clock = createPerformanceClock({ totalBeats: Infinity, subdivisions: 3, onBeat: beat, onFinish: finish });
+    clock.start(120);
+    vi.advanceTimersByTime(24250);
+    expect(beat.mock.calls.at(-1)?.[0]).toBe(145);
+    clock.pause();
+    const elapsed = clock.elapsedSeconds();
+    vi.advanceTimersByTime(10000);
+    expect(clock.elapsedSeconds()).toBe(elapsed);
+    expect(beat.mock.calls.at(-1)?.[0]).toBe(145);
+    clock.start(120);
+    vi.advanceTimersByTime(1000);
+    expect(beat.mock.calls.at(-1)?.[0]).toBe(151);
+    expect(finish).not.toHaveBeenCalled();
+    clock.reset();
+  });
   it('BPMを保ったまま16分音符へ細分し、4拍の準備を正確に数える', () => {
     vi.useFakeTimers();
     const beat = vi.fn();

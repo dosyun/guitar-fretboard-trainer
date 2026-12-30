@@ -2,28 +2,30 @@ import { useEffect, useRef, useState } from 'react';
 import { cancelScheduled, getAudioTime, isSoundEnabled, scheduleChord, scheduleClick } from '../data/audio';
 import type { ScheduledAudio } from '../data/audio';
 import { findChordStudy } from '../data/chordStudy';
-import { CHORD_CHANGE_BEATS, CHORD_CHANGE_COUNT, CHORD_CHANGE_PAIRS, chordChangeFrame, chordChangeSection } from '../data/chordChanges';
+import { CHORD_CHANGE_BEATS, CHORD_CHANGE_COUNT, CHORD_CHANGE_PAIRS, CHORD_CHANGE_TEMPOS, chordChangeFrame, chordChangePreset, chordChangeSection } from '../data/chordChanges';
 import { createPerformanceClock } from '../data/performanceClock';
 import { recordDrill } from '../data/drillHistory';
-import { useDrillSetting } from '../hooks/useDrillSetting';
+import { usePracticeSetting } from '../hooks/usePracticeSetting';
 import { VoicingDiagram } from './VoicingDiagram';
 
 const secondary = 'min-h-12 min-w-0 rounded-lg border border-hair bg-panel px-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50';
 const primary = 'min-h-12 rounded-lg bg-accent px-3 text-sm font-semibold text-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink';
 
-export function ChordChangePractice({ onClose }: { onClose: () => void }) {
-  const [pairIndex, setPairIndex] = useDrillSetting('changes-pair', 0, CHORD_CHANGE_PAIRS.length - 1);
-  const [section, setSection] = useState<number | null>(null);
-  const [bpm, setBpm] = useState(60);
+export function ChordChangePractice({ onClose, initialPreset }: { onClose: () => void; initialPreset?: string }) {
+  const [preset] = useState(() => chordChangePreset(initialPreset));
+  const [pairIndex, setPairIndex] = usePracticeSetting('changes-pair', 0, CHORD_CHANGE_PAIRS.map((_, index) => index), preset?.pairIndex);
+  const [sectionIndex, setSection] = usePracticeSetting<number | null>('changes-section', null, [null, 0, 1, 2, 3], preset?.section);
+  const section = sectionIndex !== null && sectionIndex < CHORD_CHANGE_PAIRS[pairIndex].chords.length ? sectionIndex : null;
+  const [bpm, setBpm] = usePracticeSetting('changes-bpm', 60, CHORD_CHANGE_TEMPOS);
   const [tick, setTick] = useState(-4);
   const [running, setRunning] = useState(false);
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState(false);
-  const [manual, setManual] = useState(false);
+  const [manual, setManual] = usePracticeSetting('changes-manual', false, [false, true]);
   const [seconds, setSeconds] = useState(0);
-  const [click, setClick] = useState(true);
+  const [click, setClick] = usePracticeSetting('changes-click', true, [false, true]);
   const [soundEnabled, setSoundEnabled] = useState(isSoundEnabled);
-  const clickRef = useRef(true);
+  const clickRef = useRef(click);
   const sounds = useRef<ScheduledAudio[]>([]);
   const manualTime = useRef<number | null>(null);
   const recorded = useRef(false);
@@ -57,7 +59,7 @@ export function ChordChangePractice({ onClose }: { onClose: () => void }) {
         const duration = CHORD_CHANGE_BEATS * 60 / bpm;
         setSeconds(duration);
         if (!recorded.current) {
-          recordDrill({ mode: 'changes', label, count: CHORD_CHANGE_COUNT, seconds: duration });
+          recordDrill({ mode: 'changes', label, count: CHORD_CHANGE_COUNT, seconds: duration, bpm, completed: true });
           recorded.current = true;
         }
       },
@@ -95,7 +97,7 @@ export function ChordChangePractice({ onClose }: { onClose: () => void }) {
       : Math.max(0, (clock.current?.elapsedSeconds() ?? 0) - 240 / bpm);
     manualTime.current = null; setSeconds(duration);
     if (!recorded.current && tick >= 0) {
-      recordDrill({ mode: 'changes', label: chords.map((chord) => chord.name).join(' / '), count: frame.changes, seconds: duration });
+      recordDrill({ mode: 'changes', label: chords.map((chord) => chord.name).join(' / '), count: frame.changes, seconds: duration, bpm: manual ? undefined : bpm, completed: false });
       recorded.current = true;
     }
   }
@@ -113,7 +115,7 @@ export function ChordChangePractice({ onClose }: { onClose: () => void }) {
       if (next === 32) {
         const duration = (finished ? 0 : seconds) + (performance.now() - manualTime.current) / 1000;
         manualTime.current = null; setSeconds(duration); setFinished(true);
-        recordDrill({ mode: 'changes', label: chords.map((chord) => chord.name).join(' / '), count: 8, seconds: duration });
+        recordDrill({ mode: 'changes', label: chords.map((chord) => chord.name).join(' / '), count: 8, seconds: duration, completed: true });
         recorded.current = true;
       }
     } else { setRunning(true); clock.current?.start(bpm); }
@@ -135,7 +137,7 @@ export function ChordChangePractice({ onClose }: { onClose: () => void }) {
         </label>
         <label className="grid gap-1 text-xs text-dim">テンポ（BPM）
           <select value={bpm} disabled={started && !finished} className={secondary} onChange={(event) => { reset(); setBpm(Number(event.target.value)); }}>
-            {[30, 40, 50, 60, 70, 80, 90, 100, 120, 150, 180].map((tempo) => <option key={tempo} value={tempo}>{tempo}</option>)}
+            {CHORD_CHANGE_TEMPOS.map((tempo) => <option key={tempo} value={tempo}>{tempo}</option>)}
           </select>
         </label>
       </div>

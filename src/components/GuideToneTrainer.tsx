@@ -1,5 +1,7 @@
 import { phrase, intervalLabel } from '../i18n';
 import { useState, useRef } from 'react';
+import { usePracticeSetting } from '../hooks/usePracticeSetting';
+import { PRACTICE_ROOTS } from '../data/practiceSettings';
 import { Segmented } from 'antd';
 import { Fretboard } from './Fretboard';
 import { RootSelector } from './RootSelector';
@@ -36,8 +38,8 @@ function guideTonesOf(ct: ChordTypeDef): ChordTone[] {
  * ガイドトーン＝コードの色を決め、7th→3rd で半音に繋がる“線”。理論を演奏に橋渡し。
  */
 export function GuideToneTrainer({ accidental, maxFret, onLearn }: GuideToneTrainerProps) {
-  const [keyRoot, setKeyRoot] = useState<NoteName>('C');
-  const [progId, setProgId] = useState('ii-v-i');
+  const [keyRoot, setKeyRoot] = usePracticeSetting<NoteName>('guide-tone-root', 'C', PRACTICE_ROOTS);
+  const [progId, setProgId] = usePracticeSetting('guide-tone-progression', 'ii-v-i', PROGRESSIONS.map((progression) => progression.id));
   const [started, setStarted] = useState(false);
   const [step, setStep] = useState(0); // 何番目のコードか
   const [guideStep, setGuideStep] = useState(0); // 0=3rd, 1=7th

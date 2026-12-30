@@ -1,5 +1,7 @@
 import { phrase } from '../i18n';
 import { useState, useRef } from 'react';
+import { usePracticeSetting } from '../hooks/usePracticeSetting';
+import { PRACTICE_ROOTS } from '../data/practiceSettings';
 import { Segmented } from 'antd';
 import { Fretboard } from './Fretboard';
 import { RootSelector } from './RootSelector';
@@ -34,8 +36,8 @@ const QUALITIES: Quality[] = [
  * maj↔min で3度が変わる＝明暗が変わるのを体感。完成すると和音が鳴る。
  */
 export function TriadBuilder({ accidental, maxFret, onLearn }: TriadBuilderProps) {
-  const [root, setRoot] = useState<NoteName>('C');
-  const [qualId, setQualId] = useState('major');
+  const [root, setRoot] = usePracticeSetting<NoteName>('triad-root', 'C', PRACTICE_ROOTS);
+  const [qualId, setQualId] = usePracticeSetting('triad-quality', 'major', QUALITIES.map((quality) => quality.id));
   const [started, setStarted] = useState(false);
   const [collected, setCollected] = useState<{ st: number; deg: string; pos: FretPosition }[]>([]);
   const [done, setDone] = useState(false);

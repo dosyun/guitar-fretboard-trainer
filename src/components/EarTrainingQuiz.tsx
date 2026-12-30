@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { usePracticeSetting } from '../hooks/usePracticeSetting';
 import { Segmented } from 'antd';
 import { INTERVAL_NAMES } from '../data/fretboard';
 import { playMidi } from '../data/audio';
@@ -67,7 +68,7 @@ function playQuestion(midis: number[]) {
  * 視覚に頼らず“響き”で理論を身体化する。音が入ったので実現できた。
  */
 export function EarTrainingQuiz({ accidental, onLearn, strings, fretRange, maxFret }: EarTrainingQuizProps) {
-  const [mode, setMode] = useState<EarMode | 'phrase'>('third');
+  const [mode, setMode] = usePracticeSetting<EarMode | 'phrase'>('ear-training-mode', 'third', ['third', 'chord', 'interval', 'phrase']);
   const [started, setStarted] = useState(false);
   const [q, setQ] = useState<Question | null>(null);
   const [picked, setPicked] = useState<string | null>(null);

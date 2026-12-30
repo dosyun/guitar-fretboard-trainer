@@ -1,5 +1,7 @@
 import { phrase, intervalLabel } from '../i18n';
 import { useState, useRef } from 'react';
+import { usePracticeSetting } from '../hooks/usePracticeSetting';
+import { PRACTICE_ROOTS } from '../data/practiceSettings';
 import { Segmented } from 'antd';
 import { Fretboard } from './Fretboard';
 import { RootSelector } from './RootSelector';
@@ -21,8 +23,8 @@ interface ChordProgressionQuizProps {
 }
 
 export function ChordProgressionQuiz({ accidental, maxFret, onLearn }: ChordProgressionQuizProps) {
-  const [keyRoot, setKeyRoot] = useState<NoteName>('C');
-  const [progId, setProgId] = useState('ii-v-i');
+  const [keyRoot, setKeyRoot] = usePracticeSetting<NoteName>('progression-root', 'C', PRACTICE_ROOTS);
+  const [progId, setProgId] = usePracticeSetting('progression-id', 'ii-v-i', PROGRESSIONS.map((progression) => progression.id));
   const [started, setStarted] = useState(false);
   const [step, setStep] = useState(0);
   const [target, setTarget] = useState<{ deg: string; note: string; st: number; root: string } | null>(null);

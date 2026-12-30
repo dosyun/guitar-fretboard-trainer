@@ -24,6 +24,23 @@ export const CHORD_CHANGE_PAIRS: readonly ChordChangePair[] = [
 
 export const CHORD_CHANGE_COUNT = 8;
 export const CHORD_CHANGE_BEATS = (CHORD_CHANGE_COUNT + 1) * 4;
+export const CHORD_CHANGE_TEMPOS = Array.from({ length: 16 }, (_, index) => 30 + index * 10);
+
+/** Resolve search links using existing adjacent sections, including wraparound. */
+export function chordChangePreset(preset?: string): { pairIndex: number; section: number | null } | undefined {
+  if (preset === 'barre') return { pairIndex: CHORD_CHANGE_PAIRS.findIndex((pair) => pair.id === 'barre-c-f-dm-g7'), section: null };
+  if (!preset) return undefined;
+  for (const [pairIndex, pair] of CHORD_CHANGE_PAIRS.entries()) {
+    const section = pair.chords.findIndex((slug, index) => `${slug}-${pair.chords[(index + 1) % pair.chords.length]}` === preset);
+    if (section !== -1) return { pairIndex, section };
+  }
+  // Reversing a two-chord loop practices the same change in both directions.
+  for (const [pairIndex, pair] of CHORD_CHANGE_PAIRS.entries()) {
+    const section = pair.chords.findIndex((slug, index) => `${pair.chords[(index + 1) % pair.chords.length]}-${slug}` === preset);
+    if (section !== -1) return { pairIndex, section };
+  }
+  return undefined;
+}
 
 export function chordChangeFrame(tick: number, chordCount = 2) {
   const bounded = Math.max(0, Math.min(Math.floor(tick), CHORD_CHANGE_BEATS - 1));

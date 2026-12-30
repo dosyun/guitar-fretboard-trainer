@@ -21,6 +21,9 @@ import { getGoal, isOnboarded, resetOnboarding } from './data/goal';
 import { findChordStudy } from './data/chordStudy';
 import { DisplayControls, HandSwitch } from './components/DisplayControls';
 import { LeftHanded } from './hooks/useLeftHanded';
+import { usePracticeSetting } from './hooks/usePracticeSetting';
+import { PRACTICE_ROOTS, readPracticeSetting, writePracticeSetting } from './data/practiceSettings';
+import { loadBasicRange, saveBasicRange } from './data/basicRange';
 import { useDrillSetting } from './hooks/useDrillSetting';
 import { rememberActivity } from './data/drillHistory';
 import { LESSONS } from './data/lessons';
@@ -38,6 +41,7 @@ const ArpeggioPage = lazy(() => import('./components/ArpeggioPage').then((m) => 
 const OpenChordPage = lazy(() => import('./components/OpenChordPage').then((m) => ({ default: m.OpenChordPage })));
 const ChordStudy = lazy(() => import('./components/ChordStudy').then((m) => ({ default: m.ChordStudy })));
 const ChordChangePractice = lazy(() => import('./components/ChordChangePractice').then((m) => ({ default: m.ChordChangePractice })));
+const PhrasePractice = lazy(() => import('./components/PhrasePractice').then((m) => ({ default: m.PhrasePractice })));
 const PerformancePractice = lazy(() => import('./components/PerformancePractice').then((m) => ({ default: m.PerformancePractice })));
 const ListeningPractice = lazy(() => import('./components/ListeningPractice').then((m) => ({ default: m.ListeningPractice })));
 const BeginnerCourse = lazy(() => import('./components/BeginnerCourse').then((m) => ({ default: m.BeginnerCourse })));
@@ -139,7 +143,7 @@ function centerTheoryTab(active: HTMLButtonElement | null) {
 }
 
 function App() {
-  const [accidental, setAccidental] = useState<Accidental>('flat');
+  const [accidental, setAccidental] = usePracticeSetting<Accidental>('accidental', 'flat', ['sharp', 'flat', 'both']);
   const [initialCourseRoute] = useState(() => readCourseRoute(
     window.location.pathname, window.location.search, document.referrer,
   ));
@@ -155,6 +159,8 @@ function App() {
     return { lesson, practice };
   });
   const [initialDrill] = useState(() => readPracticalDrill(window.location.pathname, window.location.search));
+  const [initialPreset, setInitialPreset] = useState(() => initialDrill
+    ? new URLSearchParams(window.location.search).get('preset') ?? undefined : undefined);
   const [study, setStudy] = useState(() => !initialDrill && window.location.pathname === '/fretboard/'
     ? findChordStudy(new URLSearchParams(window.location.search).get('chord')) : undefined);
   const [view, setView] = useState<AppView>(() =>
@@ -168,12 +174,13 @@ function App() {
   const [settingsShowAbout, setSettingsShowAbout] = useState(false);
   const [mapDisplay, setMapDisplay] = useState<'notes' | 'intervals'>('notes');
   const [mapRoot, setMapRoot] = useState<NoteName>('C');
-  const [maxFret, setMaxFret] = useState(12);
+  const [maxFret, setMaxFret] = usePracticeSetting<number>('max-fret', 12, [12, 15, 17, 19, 22]);
+  const [basicRange] = useState(() => loadBasicRange(maxFret));
 
   // 練習範囲
-  const [selectedStrings, setSelectedStrings] = useState<number[]>([0, 1, 2, 3, 4, 5]);
-  const [fretRange, setFretRange] = useState<[number, number]>([0, 12]);
-  const [selectedNotes, setSelectedNotes] = useState<string[] | null>(null);
+  const [selectedStrings, setSelectedStrings] = useState(basicRange.strings);
+  const [fretRange, setFretRange] = useState(basicRange.fretRange);
+  const [selectedNotes, setSelectedNotes] = useState(basicRange.notes);
   const fretboardScrollRef = useRef<HTMLDivElement>(null);
 
   // CAGED state
@@ -198,8 +205,8 @@ function App() {
   const [sessionKind, setSessionKind] = useState<'daily' | 'challenge'>('challenge');
   // 回答ごとの反応時間 (ms)。読み取り表示の「今回」「平均」に使い、平均は今のセッション分 (末尾 session.count 件)
   const [msLog, setMsLog] = useState<number[]>([]);
-  const [challengeLength, setChallengeLength] = useState<number | null>(10);
-  const [dailyLength, setDailyLength] = useState(15);
+  const [challengeLength, setChallengeLength] = usePracticeSetting<number | null>('question-count', 10, [10, 20, 50, null]);
+  const [dailyLength, setDailyLength] = usePracticeSetting<number>('daily-count', 15, [10, 15, 20]);
   const [practiceMode, setPracticeMode] = useState<PracticeMode>(() =>
     initialDrill ?? entry.practice?.v ?? (/\/ear-training\/?$/.test(window.location.pathname) ? 'ear' : 'basic'));
   const activeDrill = view === 'practice' && isPracticalDrill(practiceMode) ? practiceMode : undefined;
@@ -209,6 +216,7 @@ function App() {
   useEffect(() => {
     const home = currentLanguageUrl();
     const params = new URLSearchParams(window.location.search);
+    params.delete('preset');
     params.delete('practice');
     params.delete('lesson');
     if (home === '/fretboard/') {
@@ -255,6 +263,8 @@ function App() {
   } = useQuiz({
     maxFret,
     accidental,
+    initialMode: readPracticeSetting('basic-mode', 'position-to-note', ['position-to-note', 'note-to-position', 'interval'] as const),
+    initialRoot: readPracticeSetting('basic-root', 'C', PRACTICE_ROOTS),
     strings: selectedStrings,
     fretRange,
     noteFilter: selectedNotes,
@@ -470,6 +480,7 @@ function App() {
   };
 
   const changeView = (nextView: AppView) => {
+    setInitialPreset(undefined);
     setActiveStage(null);
     setView(nextView);
   };
@@ -588,9 +599,9 @@ function App() {
       accidental={accidental}
       selectedNotes={selectedNotes}
       embedded
-      onStringsChange={(s) => { setSelectedStrings(s); if (started) { start(quiz.mode, quiz.rootNote); session.startSession('free'); } resetScore(); }}
-      onFretRangeChange={(r) => { setFretRange(r); if (started) { start(quiz.mode, quiz.rootNote); session.startSession('free'); } resetScore(); }}
-      onNotesChange={(n) => { setSelectedNotes(n); if (started) { start(quiz.mode, quiz.rootNote); session.startSession('free'); } resetScore(); }}
+      onStringsChange={(s) => { saveBasicRange(maxFret, { strings: s }); setSelectedStrings(s); if (started) { start(quiz.mode, quiz.rootNote); session.startSession('free'); } resetScore(); }}
+      onFretRangeChange={(r) => { saveBasicRange(maxFret, { fretRange: r }); setFretRange(r); if (started) { start(quiz.mode, quiz.rootNote); session.startSession('free'); } resetScore(); }}
+      onNotesChange={(n) => { saveBasicRange(maxFret, { notes: n }); setSelectedNotes(n); if (started) { start(quiz.mode, quiz.rootNote); session.startSession('free'); } resetScore(); }}
     />
   );
 
@@ -635,14 +646,14 @@ function App() {
       <div className="border-t border-hair p-4 space-y-4">
         <ModeSelector
           current={quiz.mode}
-          onChange={(mode) => { setMode(mode); resetScore(); restartSession(); }}
+          onChange={(mode) => { writePracticeSetting('basic-mode', mode); setMode(mode); resetScore(); restartSession(); }}
         />
 
         {quiz.mode === 'interval' && (
           <RootSelector
             current={quiz.rootNote}
             accidental={accidental}
-            onChange={(root) => { setRootNote(root as NoteName); resetScore(); restartSession(); }}
+            onChange={(root) => { writePracticeSetting('basic-root', root); setRootNote(root as NoteName); resetScore(); restartSession(); }}
           />
         )}
       </div>
@@ -797,9 +808,10 @@ function App() {
         )}
         {activeStudy && <div className="flex justify-end"><DisplayControls onToggle={toggleHand} /></div>}
 
-        {activeDrill === 'changes' && <ChordChangePractice onClose={closeDrill} />}
-        {activeDrill === 'pentatonic' && <PentatonicPractice leftHanded={!!left} onClose={closeDrill} />}
-        {(activeDrill === 'rhythm' || activeDrill === 'backing') && <PerformancePractice key={activeDrill} mode={activeDrill} onClose={closeDrill} />}
+        {activeDrill === 'changes' && <ChordChangePractice initialPreset={initialPreset} onClose={closeDrill} />}
+        {activeDrill === 'pentatonic' && <PentatonicPractice leftHanded={!!left} onPhrases={() => selectPractice('phrases')} onClose={closeDrill} />}
+        {activeDrill === 'phrases' && <PhrasePractice leftHanded={!!left} onClose={closeDrill} />}
+        {(activeDrill === 'rhythm' || activeDrill === 'backing') && <PerformancePractice key={activeDrill} mode={activeDrill} initialPreset={initialPreset} onClose={closeDrill} />}
         {activeDrill === 'listening' && <ListeningPractice onClose={closeDrill} />}
         {activeDrill === 'beginner' && <BeginnerCourse onClose={closeDrill} />}
 
@@ -1233,7 +1245,7 @@ function App() {
               goalLabel={goal?.label ?? null}
               onChangeGoal={() => { resetOnboarding(); setOnboarded(false); setView('home'); }}
               onAccidentalChange={setAccidental}
-              onMaxFretChange={(f) => { setMaxFret(f); setFretRange([0, f]); }}
+              onMaxFretChange={(f) => { saveBasicRange(f, { fretRange: [0, f] }); setMaxFret(f); setFretRange([0, f]); }}
               onReset={() => { resetScore(); cagedResetScore(); }}
               onClearHistory={() => {
                 if (window.confirm('練習履歴（成績・弱点・スキルマップ）をすべて削除します。よろしいですか？')) {

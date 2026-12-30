@@ -1,4 +1,5 @@
 import { intervalLabel } from '../i18n';
+import { WeeklyProgress } from './WeeklyProgress';
 import { DrillLog } from './DrillLog';
 import { useState } from 'react';
 import { Segmented } from 'antd';
@@ -60,6 +61,7 @@ export function StatsPage({ maxFret, accidental, onDrill, onDrillString, onDrill
         <p className="text-sm leading-relaxed text-dim">正答率と反応時間を、指板の場所ごと・度数ごとに集計しています。</p>
       </div>
 
+      <WeeklyProgress attempts={attempts} />
       <DrillLog />
       {!hasData ? (
         <div className="border-t border-hair pt-6 text-center space-y-3">

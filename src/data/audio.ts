@@ -132,11 +132,11 @@ function scheduleTone(ac: AudioContext, frequency: number, t0: number,
 }
 
 /** 和音を AudioContext の絶対時刻で予約する。 */
-export function scheduleChord(midis: number[], time: number): ScheduledAudio {
+export function scheduleChord(midis: number[], time: number, duration = 1.5, gainScale = 0.7): ScheduledAudio {
   if (!enabled) return silence;
   const ac = getCtx();
-  if (!ac || !Number.isFinite(time)) return silence;
-  const handles = midis.map((midi) => scheduleTone(ac, midiToFreq(midi), time, 1.5, 0.7));
+  if (!ac || !Number.isFinite(time) || !Number.isFinite(duration) || duration < 0.02 || !Number.isFinite(gainScale) || gainScale <= 0) return silence;
+  const handles = midis.map((midi) => scheduleTone(ac, midiToFreq(midi), time, duration, Math.min(gainScale, 1)));
   return () => cancelScheduled(handles);
 }
 

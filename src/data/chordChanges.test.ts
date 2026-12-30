@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CHORD_CHANGE_PAIRS, chordChangeFrame, createChordChangeClock } from './chordChanges';
+import { CHORD_CHANGE_PAIRS, chordChangeFrame, chordChangePreset, createChordChangeClock } from './chordChanges';
 import { findChordStudy } from './chordStudy';
 
 afterEach(() => vi.useRealTimers());
@@ -70,6 +70,17 @@ import { localizeSource } from '../i18n/source';
 import { chordChangesEnglish } from '../i18n/chordChanges';
 
 describe('4コード循環と区間反復', () => {
+  it('検索の2コードを既存区間へ解決し、逆順と末尾からの循環にも対応する', () => {
+    for (const preset of ['c-g', 'g-c']) {
+      const selection = chordChangePreset(preset)!;
+      expect(chordChangeSection(CHORD_CHANGE_PAIRS[selection.pairIndex].chords, selection.section)).toEqual(['c', 'g']);
+    }
+    const wrap = chordChangePreset('g-em')!;
+    expect(chordChangeSection(CHORD_CHANGE_PAIRS[wrap.pairIndex].chords, wrap.section)).toEqual(['g', 'em']);
+    const barre = chordChangePreset('barre')!;
+    expect(chordChangeSection(CHORD_CHANGE_PAIRS[barre.pairIndex].chords, barre.section)).toEqual(['c', 'f', 'dm', 'g7']);
+    for (const invalid of [undefined, '', 'constructor', 'c-bad', 'c-c', 'c-g-extra']) expect(chordChangePreset(invalid)).toBeUndefined();
+  });
   it('各難易度に複数の4コード練習を用意し、全コードの押さえ方を解決できる', () => {
     for (const level of ['beginner', 'intermediate', 'advanced']) {
       const cycles = CHORD_CHANGE_PAIRS.filter((pair) => pair.level === level);

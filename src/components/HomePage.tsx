@@ -4,7 +4,9 @@ import { getNoteAt } from '../data/fretboard';
 import type { PracticalDrill } from '../data/practicalDrills';
 import type { ReactNode } from 'react';
 import { Segmented } from 'antd';
-import { getOverallStats, getNoteRecognitionMetrics, getStreak } from '../data/practiceStore';
+import { weeklyProgress } from '../data/weekly';
+import { DRILL_NAMES } from '../data/practicalDrills';
+import { getAllAttempts, getOverallStats, getNoteRecognitionMetrics, getStreak } from '../data/practiceStore';
 import { getMasterySummary } from '../data/mastery';
 import { getCompletedLessons } from '../data/lessonProgress';
 import { LESSONS } from '../data/lessons';
@@ -37,6 +39,13 @@ interface HomePageProps {
   onLearn: (lessonId?: string) => void;
   onStartCourse: (day: number) => void;
 }
+
+const followUps: Record<Goal['id'], [PracticalDrill, PracticalDrill]> = {
+  note: ['beginner', 'pentatonic'],
+  chord: ['changes', 'backing'],
+  improv: ['pentatonic', 'phrases'],
+  compose: ['listening', 'backing'],
+};
 
 const FAST_MS = 1200;
 const SLOW_MS = 4000;
@@ -76,7 +85,9 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
   const japanese = currentLanguageUrl() === '/fretboard/';
   const recent = japanese ? recentActivity() : undefined;
   const drills = japanese ? drillHistory() : [];
-  const seconds = drills.reduce((sum, item) => sum + item.seconds, 0);
+  const weekly = japanese ? weeklyProgress(getAllAttempts(), drills) : undefined;
+  const today = japanese && goal;
+  const DailyOptions = today ? 'details' : 'div';
   const hasData = overall.count > 0 || drills.length > 0;
 
   // 学ぶコースの続き（未完了の最初のレッスン）
@@ -87,21 +98,21 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
 
   return (
     <div className="w-full space-y-4 sm:space-y-6">
-      <InstallPrompt />
+
 
       {/* 筐体: 今日の練習。読み取りの窓 (習熟度・連続・反応) と、問題数・開始のスイッチ */}
       <section aria-labelledby="daily-title" className="rounded-2xl border border-hair border-t-case-edge bg-surface p-3 sm:p-6">
-        <div className="grid gap-3 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid gap-3 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
           <div className="flex flex-col justify-end gap-3 rounded-lg bg-glass p-3 sm:gap-6 sm:p-6">
             {/* 窓の主役: 自分の弱点を指板の上に (成績タブのヒートマップと同じ集計)。
                 記録がなくても空の指板を出す (初回に窓の上半分が空かないように)。案内は下の「次にやること」が担う */}
-            <div className={metrics.length ? "overflow-x-auto" : "hidden overflow-x-auto lg:block"}>
+            <div className={metrics.length && !today ? "overflow-x-auto" : "hidden overflow-x-auto lg:block"}>
               <FretboardHeatmap maxFret={maxFret} accidental={accidental} emptyHint={false} compact />
             </div>
             <div className="flex flex-wrap items-end gap-x-5 gap-y-3 sm:gap-x-12">
             <div>
               <p className="text-xs text-dim">指板習熟度</p>
-              <p className="font-mono text-7xl font-medium leading-none text-accent sm:text-8xl">
+              <p className="font-mono text-5xl font-medium leading-none text-accent sm:text-7xl">
                 {mastery.overall}
                 <span className="ml-1 text-xl text-dim">%</span>
               </p>
@@ -114,8 +125,25 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
             </div>
           </div>
           <div className="flex flex-col justify-center gap-4 sm:p-2">
+            {today && <div className="space-y-3">
+              <div className="space-y-1">
+                <h2 id="daily-title" className="text-xl font-semibold text-ink">今日の練習</h2>
+                <p className="text-sm text-ink">{today.label}</p>
+                <p className="text-sm leading-relaxed text-dim">{today.hint}</p>
+              </div>
+              <button onClick={() => onStartGoal(today)} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-lg bg-accent px-2 py-3 font-semibold text-bg">
+                {today.cta} <span aria-hidden="true">→</span>
+              </button>
+              <div className="grid grid-cols-2 gap-2">
+                {followUps[today.id].map(mode => <button key={mode} onClick={() => onStartDrill(mode)}
+                  className="min-h-12 rounded-lg border border-hair bg-panel px-1 text-sm text-ink">{DRILL_NAMES[mode]}</button>)}
+              </div>
+              <button onClick={() => onLearn(today.lessonId)} className="min-h-11 text-sm text-dim hover:text-ink">この目標を学ぶ ↗</button>
+            </div>}
+            <DailyOptions className={today ? 'space-y-3 border-t border-hair' : 'space-y-4'}>
+            {today && <summary className="min-h-12 cursor-pointer pt-3 text-sm text-ink">音名クイズ・範囲を選んで練習</summary>}
             <div className="space-y-1">
-              <h2 id="daily-title" className="text-xl font-semibold text-ink">今日の練習</h2>
+              {!today && <h2 id="daily-title" className="text-xl font-semibold text-ink">今日の練習</h2>}
               <p className="text-sm text-dim">{metrics.length ? '苦手な場所を優先して出題します。' : '指板の印を見て音名を答えます。'}</p>
             </div>
             <div className="space-y-2">
@@ -128,17 +156,18 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
             <button onClick={onStartPractice} className="min-h-12 text-sm text-dim hover:text-ink">
               自分で範囲を選んでチャレンジ <span aria-hidden="true">↗</span>
             </button>
+            </DailyOptions>
           </div>
         </div>
       </section>
 
-      {japanese && (recent || drills.length > 0 || worst) && (
+      {japanese && (recent || weekly?.activeDays || drills.length > 0 || worst) ? (
         <div className="divide-y divide-hair border-y border-hair">
           {recent && <a className="flex min-h-14 items-center justify-between gap-3 py-3 text-sm hover:underline" href={'/fretboard/' + recent.query}>
             <span className="shrink-0 text-dim">前回の続き</span><span className="text-ink">{recent.title} →</span>
           </a>}
-          {drills.length > 0 && <button onClick={onOpenStats} className="flex min-h-12 w-full items-center justify-between gap-2 text-sm">
-            <span className="text-dim">実践練習の履歴</span><span className="font-mono tabular-nums">{`${drills.length}回・${Math.floor(seconds / 60)}分${seconds % 60}秒`} →</span>
+          {weekly && (weekly.activeDays > 0 || drills.length > 0) && <button onClick={onOpenStats} className="flex min-h-12 w-full items-center justify-between gap-2 text-sm">
+            <span className="text-dim">直近7日間の練習</span><span className="font-mono tabular-nums">{`${weekly.activeDays}日・${Math.floor(weekly.seconds / 60)}分${weekly.seconds % 60}秒`} →</span>
           </button>}
           {worst && onWeakNote && (
             <button onClick={() => onWeakNote(getNoteAt(worst.pos.string, worst.pos.fret, accidental))} className="flex min-h-12 w-full items-center justify-between gap-2 text-sm">
@@ -147,12 +176,13 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
             </button>
           )}
         </div>
-      )}
+      ) : null}
+      <InstallPrompt />
       {japanese && <PracticeLibrary start={onStartDrill} learn={onLearn} scales={onShowScale} />}
       <section aria-labelledby="next-title">
         <h2 id="next-title" className="text-sm font-semibold text-ink">次にやること</h2>
         <ul className="mt-2 divide-y divide-hair border-y border-hair">
-          {goal && (
+          {goal && !japanese && (
             <NextRow
               label="あなたの目標"
               actions={

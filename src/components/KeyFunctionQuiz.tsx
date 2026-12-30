@@ -1,5 +1,7 @@
 import { phrase } from '../i18n';
 import { useState, useRef } from 'react';
+import { usePracticeSetting } from '../hooks/usePracticeSetting';
+import { PRACTICE_ROOTS } from '../data/practiceSettings';
 import { Segmented } from 'antd';
 import { RootSelector } from './RootSelector';
 import { getNoteNames, getNoteIndex, INTERVAL_NAMES } from '../data/fretboard';
@@ -54,8 +56,8 @@ type QType = 'roman' | 'func';
  * 音名ではなく“キーの中での役割”を答える。作曲・耳コピ・アドリブに直結。
  */
 export function KeyFunctionQuiz({ accidental, onLearn }: KeyFunctionQuizProps) {
-  const [keyRoot, setKeyRoot] = useState<NoteName>('C');
-  const [qType, setQType] = useState<QType>('roman');
+  const [keyRoot, setKeyRoot] = usePracticeSetting<NoteName>('key-function-root', 'C', PRACTICE_ROOTS);
+  const [qType, setQType] = usePracticeSetting<QType>('key-function-type', 'roman', ['roman', 'func']);
   const [started, setStarted] = useState(false);
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);

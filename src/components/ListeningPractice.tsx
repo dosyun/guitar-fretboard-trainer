@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cancelScheduled, getAudioTime, isSoundEnabled, scheduleChord, setSoundEnabled } from '../data/audio';
 import type { ScheduledAudio } from '../data/audio';
 import { useDrillSetting } from '../hooks/useDrillSetting';
+import { usePracticeSetting } from '../hooks/usePracticeSetting';
 import { recordDrill } from '../data/drillHistory';
 import { advanceListeningRun, answerListeningRun, listeningChoices, listeningQuestions, listeningStimulus, startListeningRun } from '../data/listeningPractice';
 import type { ListeningMode, ListeningQuestion, ListeningRun } from '../data/listeningPractice';
@@ -14,7 +15,7 @@ export function ListeningPractice({ onClose }: { onClose: () => void }) {
   const mode: ListeningMode = modeIndex === 1 ? 'progression' : 'chord';
   const [stage, setStage] = useState<'preview' | 'quiz' | 'result'>('preview');
   const [run, setRun] = useState<ListeningRun | null>(null);
-  const [automatic, setAutomatic] = useState(false);
+  const [automatic, setAutomatic] = usePracticeSetting('listening-automatic', false, [false, true]);
   const [sound, setSound] = useState(isSoundEnabled);
   const [heard, setHeard] = useState(false);
   const [notice, setNotice] = useState('');

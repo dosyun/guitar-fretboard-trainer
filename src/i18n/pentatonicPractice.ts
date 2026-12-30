@@ -1,4 +1,5 @@
 export const pentatonicPracticeEnglish: Record<string, string> = {
+  'TAB譜でフレーズを練習': 'Practice phrases with TAB',
   '手を使わずに10問': '10 hands-free questions',
   '10問の実機練習が終わりました': 'You completed 10 questions on your guitar',
   '{0} 秒': '{0} seconds',

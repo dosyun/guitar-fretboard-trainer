@@ -1,6 +1,7 @@
 import { beginnerCourseEnglish } from './beginnerCourse';
 import { chordChangesEnglish } from './chordChanges';
 import { performancePracticeEnglish } from './performancePractice';
+import { phrasePracticeEnglish } from './phrasePractice';
 import { listeningPracticeEnglish } from './listeningPractice';
 import { practiceLibraryEnglish } from './practiceLibrary';
 import { pentatonicPracticeEnglish } from './pentatonicPractice';
@@ -41,6 +42,7 @@ export function currentLanguageUrl(language = getLanguage()): string {
 const en: Record<string, string> = {
   ...chordChangesEnglish,
   ...performancePracticeEnglish,
+  ...phrasePracticeEnglish,
   ...listeningPracticeEnglish,
   ...beginnerCourseEnglish,
   ...practiceLibraryEnglish,

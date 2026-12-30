@@ -4,17 +4,19 @@ import type { ScheduledAudio } from '../data/audio';
 import { BOARD } from '../data/boardPalette';
 import { recordDrill } from '../data/drillHistory';
 import { useDrillSetting } from '../hooks/useDrillSetting';
+import { usePracticeSetting } from '../hooks/usePracticeSetting';
 import { HandsFreePentatonic } from './HandsFreePentatonic';
 import { adjacentPentatonicPreset, isPentatonicAnswer, PENTATONIC_PRESETS, pentatonicCell, pentatonicMoveSource, pentatonicPositions, pentatonicQuestions, pentatonicReviewQuestions, pentatonicScaleMidi } from '../data/pentatonicPractice';
 
 const secondary = 'min-h-12 rounded-lg border border-hair bg-panel px-3 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
 const primary = 'min-h-12 rounded-lg bg-accent px-3 text-sm font-semibold text-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink';
 
-export function PentatonicPractice({ onClose, leftHanded = false }: { onClose: () => void; leftHanded?: boolean }) {
+export function PentatonicPractice({ onClose, onPhrases, leftHanded = false }: { onClose: () => void; onPhrases?: () => void; leftHanded?: boolean }) {
   const [presetIndex, setPresetIndex] = useDrillSetting('pentatonic-position', 0, PENTATONIC_PRESETS.length - 1);
   const [stage, setStage] = useState<'preview' | 'quiz' | 'result'>('preview');
-  const [moving, setMoving] = useState(false);
-  const [automatic, setAutomatic] = useState(false);
+  const [savedMoving, setMoving] = usePracticeSetting('pentatonic-moving', false, [false, true]);
+  const moving = savedMoving && Boolean(PENTATONIC_PRESETS[presetIndex].position);
+  const [automatic, setAutomatic] = usePracticeSetting('pentatonic-automatic', false, [false, true]);
   const [handsFree, setHandsFree] = useState(false);
   const [questions, setQuestions] = useState<string[]>([]);
   const [question, setQuestion] = useState(0);
@@ -229,6 +231,7 @@ export function PentatonicPractice({ onClose, leftHanded = false }: { onClose: (
       {stage === 'preview' && <div className="space-y-2">
         <button type="button" className={secondary} onClick={() => { stopAudio(); setHandsFree(true); }}>手を使わずに10問</button>
         <p className="text-xs text-dim">ギターを両手で弾く練習です。5秒後に答えを表示して試聴し、自動で次へ進みます。</p>
+        {onPhrases && <button type="button" className={secondary} onClick={() => { stopAudio(); onPhrases(); }}>TAB譜でフレーズを練習</button>}
       </div>}
       {!sound && <p className="text-xs text-dim">音が OFF です。音を聴くには設定で ON にしてください。</p>}
       {stage === 'preview' && <p className="text-sm text-dim">{board.comparison}</p>}

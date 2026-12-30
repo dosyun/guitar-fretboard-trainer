@@ -23,6 +23,8 @@ const CORRECT_DELAY_INTERVAL = 1300;
 const WRONG_DELAY = 2800;
 
 interface UseQuizOptions {
+  initialMode?: QuizMode;
+  initialRoot?: NoteName;
   maxFret: number;
   accidental: Accidental;
   strings: number[];
@@ -101,12 +103,12 @@ function keyOf(q: QuizState): string {
   return q.currentPosition ? `p:${q.currentPosition.string}:${q.currentPosition.fret}` : 'x';
 }
 
-export function useQuiz({ maxFret, accidental, strings, fretRange, noteFilter, onCorrect, onWrong, onAttempt, stage, questionLimit, onRoundComplete }: UseQuizOptions) {
+export function useQuiz({ initialMode = 'position-to-note', initialRoot = 'C', maxFret, accidental, strings, fretRange, noteFilter, onCorrect, onWrong, onAttempt, stage, questionLimit, onRoundComplete }: UseQuizOptions) {
   const [quiz, setQuiz] = useState<QuizState>({
-    mode: 'position-to-note',
+    mode: initialMode,
     currentPosition: null,
     currentNote: null,
-    rootNote: 'C',
+    rootNote: initialRoot,
     feedback: null,
     correctAnswer: null,
   });
