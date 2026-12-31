@@ -1,4 +1,5 @@
-import { t } from '../i18n';
+import { currentLanguageUrl, t } from '../i18n';
+import { FavoriteButton } from './Favorites';
 import { useEffect, useState } from 'react';
 import { rememberActivity } from '../data/drillHistory';
 import { LESSONS, LESSON_CHAPTERS, CHAPTER_LEVEL } from '../data/lessons';
@@ -175,9 +176,12 @@ export function LessonsPage({ onGoto, openLessonId, onConsumeOpen }: LessonsPage
   const isDone = completed.has(l.id);
   return (
     <div className="mx-auto w-full max-w-5xl min-w-0 space-y-8">
-      <button onClick={() => setIdx(null)} className="min-h-12 text-sm text-dim hover:text-ink">
-        ← レッスン一覧へ
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button onClick={() => setIdx(null)} className="min-h-12 text-sm text-dim hover:text-ink">
+          ← レッスン一覧へ
+        </button>
+        {currentLanguageUrl() === '/fretboard/' && <FavoriteButton title={l.title} query={'?lesson=' + l.id} />}
+      </div>
 
       <div className="space-y-6">
         <div>

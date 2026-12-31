@@ -43,7 +43,8 @@ export const SKILL_META: { id: SkillId; label: string }[] = [
 function load(): SkillMap {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as SkillMap) : {};
+    const map = raw && JSON.parse(raw);
+    return map && typeof map === 'object' && !Array.isArray(map) ? map : {};
   } catch {
     return {};
   }

@@ -10,6 +10,7 @@
  *  - SessionSummary (結果画面/前回比用)
  */
 import { PLAN_KEYS } from './goalProgress';
+import { PRACTICE_DAYS_KEY, recordCalendarDay } from './practiceCalendar';
 import type {
   PracticeAttempt,
   SessionSummary,
@@ -158,8 +159,12 @@ function dayKey(offsetDays = 0): string {
 
 /** 今日の練習完了を記録し、更新後の連続日数を返す。同日2回目以降は据え置き。 */
 export function recordPracticeDay(): number {
+  recordCalendarDay();
   const today = dayKey(0);
-  const data = load<StreakData>(STREAK_KEY, { lastDay: '', streak: 0 });
+  const stored = load<Partial<StreakData> | null>(STREAK_KEY, null);
+  const data: StreakData = stored && typeof stored.lastDay === 'string'
+    && typeof stored.streak === 'number' && Number.isInteger(stored.streak) && stored.streak >= 0
+    ? { lastDay: stored.lastDay, streak: stored.streak } : { lastDay: '', streak: 0 };
   if (data.lastDay === today) return data.streak;
   const streak = data.lastDay === dayKey(1) ? data.streak + 1 : 1;
   save(STREAK_KEY, { lastDay: today, streak });
@@ -250,7 +255,8 @@ export function getCourseMisses(limit: number): PracticeAttempt[] {
 /** すべての練習データを消去する (設定のリセット用)。 */
 export function clearPracticeData(): void {
   [ATTEMPTS_KEY, CELLS_KEY, DEGREES_KEY, SESSIONS_KEY, STREAK_KEY, 'gft-course-v1',
-    'gft-drills-v1', 'gft-recent-v1', 'gft-beginner-v1', 'gft-techniques-v1', ...PLAN_KEYS].forEach((k) => {
+    'gft-drills-v1', 'gft-recent-v1', 'gft-beginner-v1', 'gft-techniques-v1', PRACTICE_DAYS_KEY,
+    'gft-accompaniment-achieved-v1', 'gft-routine-v1', ...PLAN_KEYS].forEach((k) => {
     try {
       localStorage.removeItem(k);
     } catch {

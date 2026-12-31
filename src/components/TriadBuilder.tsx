@@ -7,6 +7,7 @@ import { Fretboard } from './Fretboard';
 import { RootSelector } from './RootSelector';
 import { getNoteAt, getNoteNames, getNoteIndex, getMidiAt, INTERVAL_NAMES } from '../data/fretboard';
 import { playMidi, playChord } from '../data/audio';
+import { recordPracticeDay } from '../data/practiceStore';
 import { recordSkill } from '../data/skillStore';
 import { QuizFooter, QuizStart } from './QuizChrome';
 import type { Accidental, NoteName, FretPosition, Feedback } from '../types';
@@ -112,6 +113,7 @@ export function TriadBuilder({ accidental, maxFret, onLearn }: TriadBuilderProps
     setWrongMsg(null);
 
     if (next.length === qual.sts.length) {
+      recordPracticeDay();
       setDone(true);
       setFeedback('correct');
       setScore((s) => s + 1);

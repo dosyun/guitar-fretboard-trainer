@@ -4,6 +4,7 @@ import { describePitch, detectGuitarPitch, midiLabel } from '../data/guitarPitch
 import { ANSWER_CENTS, NOTE_COUNT, noteRound, PitchGate, TUNE_CENTS } from '../data/playedNotes';
 import { recordDrill } from '../data/drillHistory';
 import { useGuitarMic } from '../hooks/useGuitarMic';
+import { usePracticeSetting } from '../hooks/usePracticeSetting';
 import { TakeRecorder } from './TakeRecorder';
 
 const tabs = [['tuner', 'チューナー'], ['play', '弾いて回答'], ['record', '録音']] as const;
@@ -64,8 +65,8 @@ type Answer = { correct: boolean; heard: string; hz: number };
 
 function PitchPanel({ quiz }: { quiz: boolean }) {
   const mic = useGuitarMic();
-  const [target, setTarget] = useState<number>();
-  const [maxFret, setMaxFret] = useState(5);
+  const [target, setTarget] = usePracticeSetting<number>('mic-target', 0, [0, ...strings]);
+  const [maxFret, setMaxFret] = usePracticeSetting<number>('mic-fret', 5, [0, 5, 12]);
   const [questions, setQuestions] = useState<Round>([]);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [index, setIndex] = useState(0);
@@ -186,10 +187,10 @@ function PitchPanel({ quiz }: { quiz: boolean }) {
         {finished && <h2 className="border-t border-hair pt-3 text-center font-semibold text-ink">{`終了 · 10問中${correct}問正解`}</h2>}
       </div>}
     </> : <>
-      <Meter hz={listening ? hz : null} target={target} />
+      <Meter hz={listening ? hz : null} target={target || undefined} />
       <div className="flex items-center justify-between gap-2 text-sm">
         <h2 className="text-ink">標準チューニング</h2>
-        <button className={toggle + ' px-4'} aria-pressed={target === undefined} onClick={() => setTarget(undefined)}>自動</button>
+        <button className={toggle + ' px-4'} aria-pressed={target === 0} onClick={() => setTarget(0)}>自動</button>
       </div>
       <div role="group" aria-label="合わせる弦" className="grid grid-cols-6 gap-1">
         {strings.map((midi, i) => <button key={midi} aria-pressed={target === midi} className={toggle + ' font-mono'}

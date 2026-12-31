@@ -66,7 +66,7 @@ export const techniquesEnglish: Record<string, string> = {
   "指番号1・2・3・4は人差指・中指・薬指・小指です。押弦側の手を指します。": "Finger numbers 1, 2, 3 and 4 mean index, middle, ring and little fingers of the fretting hand.",
   "TABは上が1弦、下が6弦。左利きでもTABの上下と時間の向きは同じです。": "TAB shows string 1 at the top and string 6 at the bottom. String order and time direction are the same for left-handed players.",
   "左利き設定です。押弦は右手、ピッキングは左手で行います。": "Left-handed setting: fret with your right hand and pick with your left.",
-  "達成基準・自己評価": "Goal and self-assessment",
+  "奏法単独の達成基準・自己評価": "Goal and self-assessment",
   "達成済み・取り消す": "Achieved / Undo",
   "基準を満たした・達成にする": "Goal met / Mark achieved",
   "自己評価は奏法ごとに端末へ保存します。録音・演奏の自動採点は行いません。": "Self-assessments are saved on this device per technique. No recording or automatic playing assessment is performed.",

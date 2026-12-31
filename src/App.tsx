@@ -21,6 +21,10 @@ import { getGoal, isOnboarded, resetOnboarding } from './data/goal';
 import { findChordStudy } from './data/chordStudy';
 import { DisplayControls, HandSwitch } from './components/DisplayControls';
 import { LeftHanded } from './hooks/useLeftHanded';
+import { activityLink } from './data/activityLink';
+import { routineAtEntry } from './data/routine';
+import { RoutineBar } from './components/PracticeRoutine';
+import { FavoriteButton } from './components/Favorites';
 import { parsePlan, planLink } from './data/goalProgress';
 import { usePracticeSetting } from './hooks/usePracticeSetting';
 import { PRACTICE_ROOTS, readPracticeSetting, writePracticeSetting } from './data/practiceSettings';
@@ -42,6 +46,7 @@ const ArpeggioPage = lazy(() => import('./components/ArpeggioPage').then((m) => 
 const OpenChordPage = lazy(() => import('./components/OpenChordPage').then((m) => ({ default: m.OpenChordPage })));
 const ChordStudy = lazy(() => import('./components/ChordStudy').then((m) => ({ default: m.ChordStudy })));
 const ChordChangePractice = lazy(() => import('./components/ChordChangePractice').then((m) => ({ default: m.ChordChangePractice })));
+const AccompanimentPractice = lazy(() => import('./components/AccompanimentPractice').then(m => ({ default: m.AccompanimentPractice })));
 const MicStudio = lazy(() => import('./components/MicStudio').then(m => ({ default: m.MicStudio })));
 const GoalCourses = lazy(() => import('./components/GoalCourses').then(m => ({ default: m.GoalCourses })));
 const TechniquePractice = lazy(() => import('./components/TechniquePractice').then(m => ({ default: m.TechniquePractice })));
@@ -165,6 +170,7 @@ function App() {
   const [initialDrill] = useState(() => readPracticalDrill(window.location.pathname, window.location.search));
   const [initialPreset, setInitialPreset] = useState(() => initialDrill
     ? new URLSearchParams(window.location.search).get('preset') ?? undefined : undefined);
+  const [routine, setRoutine] = useState(() => currentLanguageUrl() === '/fretboard/' ? routineAtEntry(window.location.search) : undefined);
   const [originPlan, setOriginPlan] = useState(() => {
     if (currentLanguageUrl() !== '/fretboard/') return;
     const from = new URLSearchParams(window.location.search).get('from');
@@ -221,23 +227,28 @@ function App() {
   const activeDrill = view === 'practice' && isPracticalDrill(practiceMode) ? practiceMode : undefined;
   const [onboarded, setOnboarded] = useState(isOnboarded());
   const goal = getGoal();
+  const entryMode = view === 'practice' && !activeStage
+    ? PRACTICE_MODE_GROUPS.flatMap(group => group.modes).find(m => m.v === practiceMode)
+    : undefined;
+  const activity = entryMode && activityLink(entryMode.v, entryMode.l, initialPreset);
+  const activityQuery = activity?.query;
+  const activityTitle = activity?.title;
 
   useEffect(() => {
     const home = currentLanguageUrl();
     const params = new URLSearchParams(window.location.search);
-    if (activeDrill === 'courses' && initialPreset && parsePlan(initialPreset)) params.set('preset', initialPreset);
-    else if (initialPreset && (activeDrill === 'techniques' || (activeDrill === 'mic' && ['play', 'record', 'tuner'].includes(initialPreset)))) params.set('preset', initialPreset);
+    const selected = new URLSearchParams(activityQuery).get('preset');
+    if (selected) params.set('preset', selected);
     else params.delete('preset');
     if (!originPlan && params.get('from')?.startsWith('plan-')) params.delete('from');
-    if (originPlan && view === 'practice' && !activeDrill) params.set('practice', practiceMode);
+    if (!routine || view !== 'practice') params.delete('routine');
+    if (routine && practiceMode === 'basic') writePracticeSetting('basic-mode', 'position-to-note');
+    if ((originPlan || routine) && view === 'practice' && !activeDrill) params.set('practice', practiceMode);
     else params.delete('practice');
     params.delete('lesson');
     if (home === '/fretboard/') {
       if (activeStudy) rememberActivity('?chord=' + activeStudy.slug, activeStudy.name);
-      if (view === 'practice' && !activeStage) {
-        const current = PRACTICE_MODE_GROUPS.flatMap((group) => group.modes).find((mode) => mode.v === practiceMode);
-        if (current) rememberActivity((activeDrill ? '?drill=' : '?practice=') + current.v, current.l);
-      }
+      if (activityQuery && activityTitle) rememberActivity(activityQuery, activityTitle);
     }
     if (activeStudy) params.set('chord', activeStudy.slug);
     else params.delete('chord');
@@ -255,7 +266,7 @@ function App() {
     if (window.location.pathname + window.location.search + window.location.hash !== location) {
       window.history.replaceState(window.history.state, '', location);
     }
-  }, [view, practiceMode, courseDay, activeStudy, activeDrill, activeStage, initialPreset, originPlan]);
+  }, [view, practiceMode, courseDay, activeStudy, activeDrill, activeStage, initialPreset, originPlan, routine, activityQuery, activityTitle]);
 
   const {
     quiz,
@@ -276,7 +287,7 @@ function App() {
   } = useQuiz({
     maxFret,
     accidental,
-    initialMode: readPracticeSetting('basic-mode', 'position-to-note', ['position-to-note', 'note-to-position', 'interval'] as const),
+    initialMode: routine && practiceMode === 'basic' ? 'position-to-note' : readPracticeSetting('basic-mode', 'position-to-note', ['position-to-note', 'note-to-position', 'interval'] as const),
     initialRoot: readPracticeSetting('basic-root', 'C', PRACTICE_ROOTS),
     strings: selectedStrings,
     fretRange,
@@ -493,6 +504,7 @@ function App() {
   };
 
   const changeView = (nextView: AppView) => {
+    setRoutine(undefined);
     setInitialPreset(undefined);
     setOriginPlan(undefined);
     setActiveStage(null);
@@ -620,7 +632,7 @@ function App() {
   );
 
   const practiceMenu = (
-    <details key={practiceMode} open={!activeDrill && !(practiceMode === 'basic' && started)} className="group rounded-lg border border-hair">
+    <details key={practiceMode} open={!routine && !activeDrill && !(practiceMode === 'basic' && started)} className="group rounded-lg border border-hair">
       <summary className="min-h-12 cursor-pointer list-none px-4 py-3 text-sm text-dim hover:text-ink flex items-center justify-between gap-3">
         <span><span className="hidden sm:inline">練習メニュー · </span><span className="text-ink">{PRACTICE_MODE_GROUPS.flatMap((group) => group.modes).find((mode) => mode.v === practiceMode)?.l}</span></span>
         <span className="text-xs group-open:rotate-180" aria-hidden="true">▾</span>
@@ -682,12 +694,13 @@ function App() {
 
       {/* 主ナビは画面下部（モバイルの親指リーチ）。BottomNav は末尾に固定配置 */}
       <main data-performance={activeDrill} className="flex-1 flex flex-col gap-3 px-3 pt-3 pb-24 sm:gap-6 sm:px-8 sm:pt-6 lg:pb-8 w-full min-w-0">
+        {routine && view === 'practice' && <RoutineBar plan={routine} onExit={() => setRoutine(undefined)} />}
         {originPlan?.day && (view === 'practice' || view === 'theory') && <a
           href={planLink(originPlan.plan.id, originPlan.day)}
           className="inline-flex min-h-11 items-center gap-2 self-start text-sm text-ink hover:underline">
           <span aria-hidden="true">‹</span>{`${originPlan.plan.title}の第${originPlan.day}日に戻る`}
         </a>}
-        {((view === 'practice' && !activeStage && !result && !activeDrill) || (view === 'theory' && theoryTab !== 'learn' && !activeStudy)) && (
+        {((view === 'practice' && !routine && !activeStage && !result && !activeDrill) || (view === 'theory' && theoryTab !== 'learn' && !activeStudy)) && (
           <div className={view === 'practice' && practiceMode === 'basic' && started ? 'sr-only' : 'space-y-2'}>
             <h2 className="text-xl font-semibold text-ink">{VIEW_HEADINGS[view].title}</h2>
             {!(view === 'practice' && practiceMode === 'basic' && started) && (
@@ -822,16 +835,21 @@ function App() {
         {view === 'practice' && !result && !activeStage && (
           <div className={`practice-tools flex items-start gap-2 ${practiceMode === 'basic' && started ? 'order-last' : ''}`}>
             <div className="min-w-0 flex-1">{practiceMenu}</div>
+            {activity && currentLanguageUrl() === '/fretboard/' && <FavoriteButton {...activity} />}
             <DisplayControls onToggle={toggleHand} />
           </div>
         )}
-        {activeStudy && <div className="flex justify-end"><DisplayControls onToggle={toggleHand} /></div>}
+        {activeStudy && <div className="flex justify-end gap-2">
+          <FavoriteButton title={activeStudy.name} query={'?chord=' + activeStudy.slug} />
+          <DisplayControls onToggle={toggleHand} />
+        </div>}
 
         {activeDrill === 'changes' && <ChordChangePractice initialPreset={initialPreset} onClose={closeDrill} />}
         {activeDrill === 'pentatonic' && <PentatonicPractice leftHanded={!!left} onPhrases={() => selectPractice('phrases')} onClose={closeDrill} />}
+        {activeDrill === 'accompaniment' && <AccompanimentPractice initialPreset={initialPreset} onSelect={setInitialPreset} onClose={closeDrill} />}
         {activeDrill === 'mic' && <MicStudio preset={initialPreset} onSelect={setInitialPreset} onClose={closeDrill} />}
         {activeDrill === 'courses' && <GoalCourses preset={initialPreset} onSelect={setInitialPreset} onClose={closeDrill} />}
-        {activeDrill === 'techniques' && <TechniquePractice initialPreset={initialPreset} onSelect={setInitialPreset} leftHanded={!!left} onClose={closeDrill} />}
+        {activeDrill === 'techniques' && <TechniquePractice originPlan={originPlan} initialPreset={initialPreset} onSelect={setInitialPreset} leftHanded={!!left} onClose={closeDrill} />}
         {activeDrill === 'phrases' && <PhrasePractice leftHanded={!!left} onClose={closeDrill} />}
         {(activeDrill === 'rhythm' || activeDrill === 'backing') && <PerformancePractice key={activeDrill} mode={activeDrill} initialPreset={initialPreset} onClose={closeDrill} />}
         {activeDrill === 'listening' && <ListeningPractice onClose={closeDrill} />}

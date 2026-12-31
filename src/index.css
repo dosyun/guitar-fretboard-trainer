@@ -231,6 +231,16 @@ summary:focus-visible,
   .technique-deck > :nth-child(3) { grid-area: 2 / 1 / 5; }
   .technique-deck > p { grid-column: 1 / -1; }
   main[data-performance="phrases"] .phrase-deck { padding: .25rem; gap: .25rem .75rem; }
+  main[data-performance="accompaniment"] .accompaniment-live {
+    grid-template-columns: minmax(0, 1.2fr) minmax(15rem, 1fr);
+    align-items: center;
+    scroll-margin-bottom: 0;
+  }
+  main[data-performance="accompaniment"] .accompaniment-tab {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+  main[data-performance="accompaniment"] .accompaniment-tab td { height: 1.5rem; }
   .phrase-board svg { max-height: 19dvh; }
 }
 @media (max-width: 599px) and (max-height: 740px) {

@@ -1,5 +1,6 @@
 import { recordPracticeDay } from './practiceStore';
 import { isPracticalDrill, type PracticalDrill } from './practicalDrills';
+import { safeActivity } from './favorites';
 
 export interface DrillResult {
   mode: PracticalDrill;
@@ -42,13 +43,14 @@ export function recordDrill(result: DrillResult) {
 }
 
 export function rememberActivity(query: string, title: string) {
-  try { localStorage.setItem(RECENT, JSON.stringify({ query, title })); } catch { /* 端末内にのみ保存 */ }
+  const activity = safeActivity(query, title);
+  if (!activity) return;
+  try { localStorage.setItem(RECENT, JSON.stringify(activity)); } catch { /* 端末内にのみ保存 */ }
 }
 
 export function recentActivity(): {query: string; title: string} | undefined {
   try {
     const item = JSON.parse(localStorage.getItem(RECENT) ?? 'null');
-    if (typeof item?.title === 'string' && typeof item.query === 'string'
-      && /^\?(drill|lesson|chord|practice)=[\w-]+$/.test(item.query)) return item;
+    return safeActivity(item?.query, item?.title);
   } catch { /* 古い記録を無視 */ }
 }

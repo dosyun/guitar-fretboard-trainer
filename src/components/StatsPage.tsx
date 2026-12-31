@@ -1,4 +1,5 @@
-import { intervalLabel } from '../i18n';
+import { currentLanguageUrl, intervalLabel } from '../i18n';
+import { PracticeCalendar } from './PracticeCalendar';
 import { WeeklyProgress } from './WeeklyProgress';
 import { CourseProgress } from './CourseProgress';
 import { DrillLog } from './DrillLog';
@@ -63,6 +64,7 @@ export function StatsPage({ maxFret, accidental, onDrill, onDrillString, onDrill
       </div>
 
       <WeeklyProgress attempts={attempts} />
+      {currentLanguageUrl() === '/fretboard/' && <PracticeCalendar />}
       <CourseProgress />
       <DrillLog />
       {!hasData ? (

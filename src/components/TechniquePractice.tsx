@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
+import type { GoalPlan } from '../data/goalProgress';
 import { cancelScheduled, getAudioTime, isSoundEnabled, scheduleChord, scheduleClick } from '../data/audio';
 import type { ScheduledAudio } from '../data/audio';
 import { recordDrill } from '../data/drillHistory';
@@ -6,10 +7,11 @@ import { PhraseTransport } from '../data/phrasePractice';
 import { TECHNIQUES, readTechniqueAchievements, saveTechniqueAchievement, techniqueIndex, techniqueMidi } from '../data/techniques';
 import { useDrillSetting } from '../hooks/useDrillSetting';
 
+const CourseCriterion = lazy(() => import('./CourseCriterion').then(m => ({ default: m.CourseCriterion })));
 const secondary = 'min-h-12 rounded-lg border border-hair bg-panel px-3 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
 const primary = 'min-h-12 rounded-lg bg-accent px-3 text-sm font-semibold text-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink';
 
-export function TechniquePractice({ initialPreset, onClose, onSelect, leftHanded = false }: { initialPreset?: string; onSelect?: (id: string) => void; onClose: () => void; leftHanded?: boolean }) {
+export function TechniquePractice({ initialPreset, onClose, onSelect, originPlan, leftHanded = false }: { originPlan?: { plan: GoalPlan; day?: number }; initialPreset?: string; onSelect?: (id: string) => void; onClose: () => void; leftHanded?: boolean }) {
   const [index, setIndex] = useDrillSetting('technique-preset', 0, TECHNIQUES.length - 1, techniqueIndex(initialPreset));
   const [storedBpm, setStoredBpm] = useDrillSetting('technique-bpm', 60, 140);
   const bpm = Math.max(40, storedBpm);
@@ -99,7 +101,8 @@ export function TechniquePractice({ initialPreset, onClose, onSelect, leftHanded
     </div>
     <p className="text-sm text-ink">{exercise.action}</p>
     <details className="border-t border-hair py-2 text-sm text-ink"><summary className="min-h-12 cursor-pointer py-3">動作のコツ・奏法記号</summary><div className="space-y-3 pb-3"><p>{exercise.tip}</p><p>{exercise.symbols}</p><p>{exercise.correction}</p><p className="text-dim">指番号1・2・3・4は人差指・中指・薬指・小指です。押弦側の手を指します。</p><p className="text-dim">TABは上が1弦、下が6弦。左利きでもTABの上下と時間の向きは同じです。</p>{leftHanded && <p className="text-dim">左利き設定です。押弦は右手、ピッキングは左手で行います。</p>}</div></details>
-    <div className="space-y-2 border-t border-hair pt-3"><h2 className="text-sm font-semibold text-ink">達成基準・自己評価</h2><p className="text-sm text-ink">{exercise.criterion}</p><button type="button" className={secondary} aria-pressed={!!achievements[exercise.id]} onClick={rate}>{achievements[exercise.id] ? '達成済み・取り消す' : '基準を満たした・達成にする'}</button><p className="text-xs text-dim">自己評価は奏法ごとに端末へ保存します。録音・演奏の自動採点は行いません。</p>{storageError && <p role="status" className="text-sm text-wrong">自己評価を保存できませんでした。端末の保存設定を確認してください。</p>}</div>
+    {originPlan?.day && <Suspense fallback={null}><CourseCriterion plan={originPlan.plan} day={originPlan.day} technique={exercise.id} /></Suspense>}
+    <div className="space-y-2 border-t border-hair pt-3"><h2 className="text-sm font-semibold text-ink">奏法単独の達成基準・自己評価</h2><p className="text-sm text-ink">{exercise.criterion}</p><button type="button" className={secondary} aria-pressed={!!achievements[exercise.id]} onClick={rate}>{achievements[exercise.id] ? '達成済み・取り消す' : '基準を満たした・達成にする'}</button><p className="text-xs text-dim">自己評価は奏法ごとに端末へ保存します。録音・演奏の自動採点は行いません。</p>{storageError && <p role="status" className="text-sm text-wrong">自己評価を保存できませんでした。端末の保存設定を確認してください。</p>}</div>
     <p className="text-xs text-dim">クリックは1拍ごと、見本は単音の音程とタイミングの目安です。チョーキングは目標音、ビブラートは元の音を鳴らします。滑らかな音程変化や指の動作は再現しません。</p>
     <p className="text-xs text-dim">画面を離れると一時停止します。再開は手動です。完走・中断の履歴は再生した拍数と時間で、演奏の上達判定とは別です。</p>
   </section>;
