@@ -850,7 +850,7 @@ function App() {
         {activeDrill === 'mic' && <MicStudio preset={initialPreset} onSelect={setInitialPreset} onClose={closeDrill} />}
         {activeDrill === 'courses' && <GoalCourses preset={initialPreset} onSelect={setInitialPreset} onClose={closeDrill} />}
         {activeDrill === 'techniques' && <TechniquePractice originPlan={originPlan} initialPreset={initialPreset} onSelect={setInitialPreset} leftHanded={!!left} onClose={closeDrill} />}
-        {activeDrill === 'phrases' && <PhrasePractice leftHanded={!!left} onClose={closeDrill} />}
+        {activeDrill === 'phrases' && <PhrasePractice initialPreset={initialPreset} onSelect={setInitialPreset} leftHanded={!!left} onClose={closeDrill} />}
         {(activeDrill === 'rhythm' || activeDrill === 'backing') && <PerformancePractice key={activeDrill} mode={activeDrill} initialPreset={initialPreset} onClose={closeDrill} />}
         {activeDrill === 'listening' && <ListeningPractice onClose={closeDrill} />}
         {activeDrill === 'beginner' && <BeginnerCourse onClose={closeDrill} />}

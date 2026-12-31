@@ -71,7 +71,7 @@ export function PracticeCalendar() {
         {details.activities.length > 0 ? <ul className="divide-y divide-hair">
           {details.activities.map((activity) => <li key={activity.label} className="space-y-1 py-3">
             <p className="break-words text-sm text-ink">{activity.label}</p>
-            <p className="text-xs text-dim"><span className="font-mono tabular-nums">{calendarDuration(activity.milliseconds)}</span>{activity.answers > 0 ? ` · ${activity.answers}問回答` : activity.steps ? ` · ${activity.runs}回の練習 / ${activity.repetitions}区画` : ` · ${activity.runs}回の練習 / ${activity.repetitions}回反復`}</p>
+            <p className="text-xs text-dim"><span className="font-mono tabular-nums">{calendarDuration(activity.milliseconds)}</span>{activity.answers > 0 ? ` · ${activity.answers}問回答` : activity.beats ? ` · ${activity.runs}回の練習 / ${activity.repetitions}拍` : activity.steps ? ` · ${activity.runs}回の練習 / ${activity.repetitions}区画` : ` · ${activity.runs}回の練習 / ${activity.repetitions}回反復`}</p>
           </li>)}
         </ul> : <p className="text-sm text-dim">練習した日付のみの記録です。時間・回数は記録されていません。</p>}
       </> : <p className="text-sm text-dim">この日の練習記録はありません。</p>}

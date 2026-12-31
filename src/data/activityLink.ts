@@ -3,6 +3,7 @@ import { parsePlan, readProgress } from './goalProgress';
 import { DRILL_NAMES, isPracticalDrill } from './practicalDrills';
 import { readPracticeSetting } from './practiceSettings';
 import { TECHNIQUES } from './techniques';
+import { parsePhrasePreset, phrasePreset, phrasePresetTitle, readPhrasePreset } from './phrasePreset';
 
 const mic = [
   { id: 'tuner', title: 'チューナー' },
@@ -24,6 +25,9 @@ export function activityLink(mode: string, title: string, preset?: string) {
     const key = mode === 'techniques' ? 'technique-preset' : 'accompaniment-preset';
     const index = readPracticeSetting<number>(key, 0, items.map((_, i) => i));
     selected = items.find(item => item.id === preset) ?? items[index];
+  } else if (mode === 'phrases') {
+    const phrase = parsePhrasePreset(preset) ?? readPhrasePreset();
+    selected = { id: phrasePreset(phrase.index, phrase.root, phrase.mode), title: phrasePresetTitle(phrase) };
   } else if (mode === 'mic') {
     selected = mic.find(item => item.id === preset) ?? mic[0];
   }

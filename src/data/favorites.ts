@@ -9,6 +9,7 @@ import { CHORD_TYPES, PROGRESSIONS } from './chords';
 import { PRACTICE_ROOTS } from './practiceSettings';
 import { PENTATONIC_PRESETS } from './pentatonicPractice';
 import { PHRASE_EXERCISES } from './phrasePractice';
+import { parsePhrasePreset, phrasePresetTitle } from './phrasePreset';
 
 export interface Activity { query: string; title: string }
 export interface Favorite extends Activity { id: string; settings: Record<string, string | null> }
@@ -38,6 +39,7 @@ export function safeActivity(query: unknown, title: unknown): Activity | undefin
     : value === 'changes' ? !!chordChangePreset(preset)
     : value === 'backing' ? ['standard', 'blues', 'custom'].includes(preset) || !!parseTemporaryChords(preset)
     : value === 'rhythm' ? preset === 'stroke'
+    : value === 'phrases' ? !!parsePhrasePreset(preset)
     : value === 'accompaniment' && accompaniment.includes(preset);
   if (valid) return { query, title };
 }
@@ -70,7 +72,7 @@ const rules: Record<string, Record<string, Validator>> = {
   backing: { 'backing-exercise': indices(BACKING_EXERCISES), 'backing-preset': integer(0, 2), 'backing-target': integer(0, 2), 'performance-backing-bpm': choice(CHORD_CHANGE_TEMPOS), 'performance-click': flag, 'backing-shuffle': flag },
   techniques: { 'technique-preset': indices(TECHNIQUES), 'technique-bpm': integer(0, 140), 'technique-repeat': flag, 'technique-example': flag },
   pentatonic: { 'pentatonic-position': indices(PENTATONIC_PRESETS), 'pentatonic-moving': bool, 'pentatonic-automatic': bool },
-  phrases: { 'phrase-exercise': indices(PHRASE_EXERCISES), 'phrase-bpm': integer(0, 160), 'phrase-repeat': flag, 'phrase-backing': flag },
+  phrases: { 'phrase-exercise': indices(PHRASE_EXERCISES), 'phrase-key': integer(0, 11), 'phrase-bpm': integer(0, 160), 'phrase-repeat': flag, 'phrase-backing': flag, 'phrase-echo': flag, 'phrase-hide': flag },
   listening: { 'listening-mode': flag, 'listening-automatic': bool },
   accompaniment: { 'accompaniment-preset': integer(0, 6), 'accompaniment-bpm': integer(40, 140), 'accompaniment-repeat': flag, 'accompaniment-example': flag, 'accompaniment-capo': integer(0, 7) },
   mic: { 'mic-fret': choice([0, 5, 12]), 'mic-target': choice([0, 40, 45, 50, 55, 59, 64]) },
@@ -152,6 +154,22 @@ export function restoreFavorite(item: Favorite) {
 export function favoriteSummary(item: Favorite): string {
   const values: string[] = [];
   const params = new URLSearchParams(item.query);
+  if (params.get('drill') === 'phrases' || params.get('practice') === 'phrases') {
+    const read = (name: string, fallback: number) => {
+      try {
+        const value: unknown = JSON.parse(item.settings[name] ?? 'null');
+        return rules.phrases[name](value) ? value as number : fallback;
+      } catch { return fallback; }
+    };
+    const phrase = parsePhrasePreset(params.get('preset') ?? undefined) ?? {
+      index: read('phrase-exercise', 0), root: read('phrase-key', 9),
+      mode: read('phrase-echo', 0) ? 'echo' as const : read('phrase-backing', 0) ? 'backing' as const : 'play' as const,
+    };
+    const title = phrasePresetTitle(phrase);
+    if (item.title !== title) values.push(title);
+    values.push(read('phrase-repeat', 1) ? 'リピートON' : 'リピートOFF');
+    if (phrase.mode === 'echo') values.push(read('phrase-hide', 0) ? 'TABを隠す' : 'TABを表示');
+  }
   const chords = params.get('drill') === 'backing' ? parseTemporaryChords(params.get('preset') ?? undefined) : null;
   if (chords) values.push(chords.map(slug => findChordStudy(slug)?.name).join(' / '));
   for (const [name, raw] of Object.entries(item.settings)) {

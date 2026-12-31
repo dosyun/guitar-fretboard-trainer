@@ -1,0 +1,16 @@
+export const phraseLinksEnglish: Record<string, string> = {
+  'コール＆レスポンス': 'Call and response',
+  '伴奏のみ': 'Backing only',
+  'お手本と一緒に': 'Play with the example',
+  'リピートON': 'Repeat ON',
+  'リピートOFF': 'Repeat OFF',
+  'TABを隠す': 'Hide TAB',
+  'TABを表示': 'Show TAB',
+  '30課題・全12キー・コール＆レスポンス': '30 exercises · all 12 keys · call and response',
+  '聴いてまねるフレーズ練習': 'Listen and echo a phrase',
+  'アドリブ 耳トレ コール＆レスポンス Aマイナー 着地音': 'Improvisation ear training call and response A minor landing tones',
+  ' フレーズ アドリブ コール＆レスポンス 全12キー TAB タブ譜': ' phrases improvisation call and response all 12 keys TAB tablature',
+  'アドリブ 耳トレ タブ譜 ブルーノート 着地音 移調': 'Improvisation ear training tablature blue note landing tones transposition',
+  'フレーズ課題': 'Phrase exercises',
+  '30課題を全12キーで練習。コール＆レスポンスでは、お手本を聴いてから自分で弾きます。': 'Practice 30 exercises in all 12 keys. In call and response, listen to the example, then play it yourself.',
+};

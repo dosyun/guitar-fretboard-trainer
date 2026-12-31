@@ -34,7 +34,7 @@ export const playingJa: GoalCourse[] = [
       {
         title: 'コードの音への着地をまねる', minutes: 10,
         task: '「コードの音に着地」を選び、テンポを60にします。表示に合わせて4小節を3回弾き、各小節の4拍目に来るA、D、E、Aを確認します。',
-        check: '4小節の着地音を3回とも合わせられる。', query: '?drill=phrases',
+        check: '4小節の着地音を3回とも合わせられる。', query: '?drill=phrases&preset=play-9-landing',
       },
       {
         title: '最初の1週間を確かめる', minutes: 10,
@@ -74,7 +74,7 @@ export const playingJa: GoalCourse[] = [
       {
         title: '伴奏だけで着地する', minutes: 12,
         task: '「コードの音に着地」をテンポ60で1回復習してから、伴奏だけの再生に切り替えます。4小節の流れを3回弾き、各小節の4拍目をA、D、E、Aに合わせます。',
-        check: '手本の単音なしで3回着地を合わせられる。', query: '?drill=phrases',
+        check: '手本の単音なしで3回着地を合わせられる。', query: '?drill=phrases&preset=play-9-landing',
       },
       {
         title: '隣の形を覚える', minutes: 10,
@@ -94,7 +94,7 @@ export const playingJa: GoalCourse[] = [
       {
         title: '隣のポジションへつなぐ', minutes: 12,
         task: 'フレーズの「隣のポジションへ」を選び、テンポ60で3回弾きます。3弦7Fから9Fへの移動と、2弦10FのAへの到着を先に単独で5回確かめます。',
-        check: '位置を移しても4小節を止まらず1回弾ける。', query: '?drill=phrases',
+        check: '位置を移しても4小節を止まらず1回弾ける。', query: '?drill=phrases&preset=play-9-adjacent',
       },
       {
         title: 'Dmの音を着地点に加える', minutes: 8,
@@ -124,7 +124,7 @@ export const playingJa: GoalCourse[] = [
       {
         title: '通過する音と止まる音を分ける', minutes: 12,
         task: '「ブルーノートを通過」を選び、テンポ60で3回練習します。3弦8FのE♭は通り道として扱い、次のDまたはEへ進む箇所を盤面で確認します。',
-        check: 'E♭の位置を示し、そこで止まらず次の音へ進める。', query: '?drill=phrases',
+        check: 'E♭の位置を示し、そこで止まらず次の音へ進める。', query: '?drill=phrases&preset=play-9-blue',
       },
       {
         title: '同じ形でも中心音を変える', minutes: 10,
@@ -149,7 +149,7 @@ export const playingJa: GoalCourse[] = [
       {
         title: '苦手な移動だけを直す', minutes: 10,
         task: 'フレーズの「隣のポジションへ」をテンポ60で1回弾き、止まった移動を1か所選びます。その前後2音だけを5回練習してから、4小節をもう2回弾きます。',
-        check: '選んだ移動を含む4小節を2回止まらず弾ける。', query: '?drill=phrases',
+        check: '選んだ移動を含む4小節を2回止まらず弾ける。', query: '?drill=phrases&preset=play-9-adjacent',
       },
       {
         title: '着地と休符を選んで仕上げる', minutes: 15,
@@ -206,7 +206,7 @@ export const playingJa: GoalCourse[] = [
       {
         title: 'ブルーノートの位置を知る', minutes: 10,
         task: 'フレーズの「ブルーノートを通過」をテンポ60で3回練習します。Aを基準にした♭5のE♭が3弦8Fであることを確認し、その前後の音をゆっくり弾きます。',
-        check: '3弦8Fを示し、前後の音まで途切れず弾ける。', query: '?drill=phrases',
+        check: '3弦8Fを示し、前後の音まで途切れず弾ける。', query: '?drill=phrases&preset=play-9-blue',
       },
       {
         title: 'チョーキングの音程を合わせる', minutes: 8,

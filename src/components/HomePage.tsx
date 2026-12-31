@@ -96,7 +96,7 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
   const DailyOptions = japanese ? 'details' : 'div';
   const routine = japanese ? readRoutine() : undefined;
   const currentStep = routine && routine.goal === (goal?.id ?? 'note') ? stepsFor(routine)[routine.index] : undefined;
-  const showRecent = recent && currentStep?.query !== recent.query && !(plan && /^\?drill=courses(?:&|$)/.test(recent.query));
+  const showRecent = recent && currentStep?.query !== recent.query && !(currentStep && recent.query.startsWith(currentStep.query + '&preset=')) && !(plan && /^\?drill=courses(?:&|$)/.test(recent.query));
   const hasData = overall.count > 0 || drills.length > 0;
 
   // 学ぶコースの続き（未完了の最初のレッスン）

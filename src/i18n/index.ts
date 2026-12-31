@@ -10,6 +10,8 @@ import { techniquesEnglish } from './techniques';
 import { beginnerCourseEnglish } from './beginnerCourse';
 import { chordChangesEnglish } from './chordChanges';
 import { performancePracticeEnglish } from './performancePractice';
+import { phrasePlayerEnglish } from './phrasePlayer';
+import { phraseLinksEnglish } from './phraseLinks';
 import { phrasePracticeEnglish } from './phrasePractice';
 import { listeningPracticeEnglish } from './listeningPractice';
 import { practiceLibraryEnglish } from './practiceLibrary';
@@ -52,6 +54,8 @@ const en: Record<string, string> = {
   ...chordChangesEnglish,
   ...performancePracticeEnglish,
   ...phrasePracticeEnglish,
+  ...phraseLinksEnglish,
+  ...phrasePlayerEnglish,
   ...listeningPracticeEnglish,
   ...beginnerCourseEnglish,
   ...practiceCalendarEnglish,

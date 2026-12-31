@@ -5,6 +5,8 @@ import { readPracticalDrill } from './practicalDrills';
 import { chordChangePreset } from './chordChanges';
 import { findChordStudy } from './chordStudy';
 import { parseTemporaryChords } from './performancePractice';
+import { PHRASE_EXERCISES } from './phrasePractice';
+import { parsePhrasePreset } from './phrasePreset';
 import { techniqueIndex } from './techniques';
 import { clearPracticeData } from './practiceStore';
 
@@ -62,7 +64,11 @@ describe('目的別コースの教材と遷移先', () => {
         expect(drill, context).toBeDefined();
         if (drill === 'changes') expect(chordChangePreset(preset ?? undefined), context).toBeDefined();
         else if (drill === 'techniques') expect(techniqueIndex(preset ?? undefined), context).toBeGreaterThanOrEqual(0);
-        else if (drill === 'backing') {
+        else if (drill === 'phrases') {
+          const selection = parsePhrasePreset(preset ?? undefined);
+          expect(selection, context).toMatchObject({ root: 9, mode: 'play' });
+          expect(day.task, context).toContain(PHRASE_EXERCISES[selection!.index].title);
+        } else if (drill === 'backing') {
           if (preset !== 'blues' && preset !== 'custom') expect(parseTemporaryChords(preset ?? undefined), context).not.toBeNull();
         } else expect(preset, context).toBeNull();
       }

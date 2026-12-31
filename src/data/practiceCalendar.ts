@@ -9,6 +9,7 @@ export interface CalendarActivity {
   milliseconds: number;
   runs: number;
   steps: boolean;
+  beats: boolean;
 }
 
 export interface PracticeCalendarDay {
@@ -68,14 +69,14 @@ export function getPracticeCalendar(now = Date.now()): { days: PracticeCalendarD
     if (!byDate.has(key)) byDate.set(key, { date: key, answers: 0, milliseconds: 0, activities: [] });
     return byDate.get(key)!;
   };
-  const append = (timestamp: number, label: string, answers: number, repetitions: number, milliseconds: number, runs: number, steps = false) => {
+  const append = (timestamp: number, label: string, answers: number, repetitions: number, milliseconds: number, runs: number, steps = false, beats = false) => {
     if (timestamp > now || !Number.isFinite(new Date(timestamp).getTime())) return;
     const current = day(localDateKey(new Date(timestamp)));
     current.answers += answers;
     current.milliseconds += milliseconds;
     let activity = current.activities.find((item) => item.label === label);
     if (!activity) {
-      activity = { label, answers: 0, repetitions: 0, milliseconds: 0, runs: 0, steps };
+      activity = { label, answers: 0, repetitions: 0, milliseconds: 0, runs: 0, steps, beats };
       current.activities.push(activity);
     }
     activity.answers += answers;
@@ -110,7 +111,7 @@ export function getPracticeCalendar(now = Date.now()): { days: PracticeCalendarD
       || !Number.isFinite(value.seconds * 1000)) {
       incomplete = true; continue;
     }
-    append(value.at, `${DRILL_NAMES[value.mode]} · ${value.label}`, 0, value.count, value.seconds * 1000, 1, value.mode === 'accompaniment');
+    append(value.at, `${DRILL_NAMES[value.mode]} · ${value.label}`, 0, value.count, value.seconds * 1000, 1, value.mode === 'accompaniment', value.mode === 'phrases');
   }
   return { days: [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)), incomplete };
 }

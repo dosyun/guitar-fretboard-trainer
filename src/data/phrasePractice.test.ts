@@ -3,8 +3,10 @@ import { PHRASE_CHORDS, PHRASE_EXERCISES, PhraseTransport, phraseMidi, phraseNot
 
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
 describe('伴奏とフレーズの基礎練習', () => {
-  it('全課題の4拍目が対応コードの着地音で、ブルーノート以外はAマイナーペンタ内にある', () => {
-    for (const exercise of PHRASE_EXERCISES) {
+  it('既存3課題の4拍目が対応コードの着地音で、ブルーノート以外はAマイナーペンタ内にある', () => {
+    const originals = PHRASE_EXERCISES.slice(0, 3);
+    expect(originals.map(item => item.id)).toEqual(['landing', 'adjacent', 'blue']);
+    for (const exercise of originals) {
       expect(exercise.notes).toHaveLength(16);
       PHRASE_CHORDS.forEach((chord, bar) => expect(phraseNoteName(exercise.notes[bar * 4 + 3])).toBe(chord.landing));
       exercise.notes.forEach((note) => expect(exercise.id === 'blue' ? [9,0,2,3,4,7] : [9,0,2,4,7]).toContain(phraseMidi(note) % 12));

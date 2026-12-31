@@ -5,6 +5,8 @@ import { GOAL_PLANS, planLink } from '../data/goalProgress';
 import { TECHNIQUES } from '../data/techniques';
 import { LESSONS } from '../data/lessons';
 import { DRILL_NAMES, type PracticalDrill } from '../data/practicalDrills';
+import { PHRASE_EXERCISES } from '../data/phrasePractice';
+import { phrasePreset } from '../data/phrasePreset';
 
 const exercises: { mode: PracticalDrill; hint: string }[] = [
   { mode: 'accompaniment', hint: '指弾き・カッティング・パワーコード・カポ' },
@@ -14,7 +16,7 @@ const exercises: { mode: PracticalDrill; hint: string }[] = [
   { mode: 'beginner', hint: '1日ずつ基礎を身につける' },
   { mode: 'changes', hint: '4拍ずつ押さえ替える' },
   { mode: 'pentatonic', hint: '5つの形をつなげる' },
-  { mode: 'phrases', hint: '伴奏に合わせてフレーズを弾く' },
+  { mode: 'phrases', hint: '30課題・全12キー・コール＆レスポンス' },
   { mode: 'backing', hint: '自作の進行・12小節ブルース' },
   { mode: 'rhythm', hint: 'ストローク・8ビート・16ビート・裏拍' },
   { mode: 'listening', hint: '種類と進行を聴き分ける' },
@@ -46,6 +48,7 @@ const shortcuts = [
   ['backing', 'blues', '12小節ブルース', 'シャッフル ブルース A7 D7 E7'],
   ['rhythm', 'stroke', 'ストローク練習', '空振り アクセント ミュート カッティング ダウン アップ'],
   ['changes', 'barre', 'Fのバレーコード練習', 'セーハ'],
+  ['phrases', 'echo-9-landing', '聴いてまねるフレーズ練習', 'アドリブ 耳トレ コール＆レスポンス Aマイナー 着地音'],
 ];
 
 export function PracticeLibrary({ start, learn, scales }: {
@@ -62,8 +65,9 @@ export function PracticeLibrary({ start, learn, scales }: {
   const quick = key || category === 'play' ? shortcuts.filter(([, , title, tags]) => matches('play', title + tags)) : [];
   const techniques = key ? TECHNIQUES.filter(t => matches('play', t.title + ' 奏法 テクニック ' + t.symbols)) : [];
   const courses = key ? GOAL_PLANS.filter(p => matches('play', p.title + ' コース ' + p.tags)) : [];
+  const phrases = key || category === 'play' ? PHRASE_EXERCISES.filter(p => matches('play', p.title + ' ' + p.tip + ' フレーズ アドリブ コール＆レスポンス 全12キー TAB タブ譜')) : [];
   const tags: Partial<Record<PracticalDrill, string>> = {
-    phrases: 'アドリブ タブ譜 ブルーノート 着地音', pentatonic: '指板暗記 アドリブ', backing: 'アドリブ', listening: '和音', changes: 'セブンス',
+    phrases: 'アドリブ 耳トレ タブ譜 ブルーノート 着地音 移調', pentatonic: '指板暗記 アドリブ', backing: 'アドリブ', listening: '和音', changes: 'セブンス',
   };
   const drills = exercises.filter(({ mode, hint }) => matches('play', DRILL_NAMES[mode] + hint + (tags[mode] ?? '')));
   const basic = basicExercises.filter(([, title, tags]) => matches('play', title + tags));
@@ -110,7 +114,16 @@ export function PracticeLibrary({ start, learn, scales }: {
         {p.title}<span className="shrink-0 font-mono text-xs text-dim">{`${p.count}日間`} ↗</span>
       </a>)}
     </div>}
-    {!techniques.length && !courses.length && !quick.length && !progression && !drills.length && !basic.length && !chords.length && !guides.length && !lessons.length && !scaleMap &&
+    {phrases.length > 0 && <details open={!all} className="border-t border-hair">
+      <summary className="min-h-12 cursor-pointer py-3 text-sm text-ink">フレーズ課題 <span className="font-mono text-dim">{phrases.length}</span></summary>
+      <p className="pb-2 text-sm text-dim">30課題を全12キーで練習。コール＆レスポンスでは、お手本を聴いてから自分で弾きます。</p>
+      <div className="grid gap-x-6 sm:grid-cols-2">
+        {phrases.map(p => <a key={p.id} className={btn} href={'/fretboard/?drill=phrases&preset=' + phrasePreset(PHRASE_EXERCISES.indexOf(p), 9, 'echo')}>
+          {p.title}<span className="shrink-0 font-mono text-xs text-dim">A · TAB ↗</span>
+        </a>)}
+      </div>
+    </details>}
+    {!phrases.length && !techniques.length && !courses.length && !quick.length && !progression && !drills.length && !basic.length && !chords.length && !guides.length && !lessons.length && !scaleMap &&
       <p role="status" className="py-3 text-sm text-dim">該当する教材がありません。検索語を短くしてみてください。</p>}
     {drills.length > 0 && <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
       {drills.map(({ mode, hint }) => <button key={mode} onClick={() => start(mode)}
