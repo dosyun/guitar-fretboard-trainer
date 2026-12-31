@@ -14,6 +14,16 @@ export const BACKING_EXERCISES = [
   { id: 'sevenths', name: '7thの響き', chords: ['cmaj7', 'am7', 'd7', 'g7'] },
 ] as const;
 
+export function rhythmPreset(preset?: string): number | undefined {
+  const index = RHYTHM_PATTERNS.findIndex(pattern => pattern.id === preset);
+  return index < 0 ? undefined : index;
+}
+
+export function backingExercisePreset(preset?: string): number | undefined {
+  const index = BACKING_EXERCISES.findIndex(exercise => exercise.id === preset);
+  return index < 0 ? undefined : index;
+}
+
 export const PERFORMANCE_BARS = 8;
 export const PERFORMANCE_COUNT_IN = 4;
 export const PERFORMANCE_BEATS = PERFORMANCE_BARS * 4;

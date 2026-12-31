@@ -11,7 +11,7 @@ import { phrasePreset } from '../data/phrasePreset';
 const exercises: { mode: PracticalDrill; hint: string }[] = [
   { mode: 'accompaniment', hint: '指弾き・カッティング・パワーコード・カポ' },
   { mode: 'mic', hint: 'チューナー・奏法判定・リズム・録音' },
-  { mode: 'courses', hint: '7つの目標から選ぶ日別課題' },
+  { mode: 'courses', hint: '15の目標から選ぶ日別課題' },
   { mode: 'techniques', hint: '8つの奏法をTAB譜で反復' },
   { mode: 'beginner', hint: '1日ずつ基礎を身につける' },
   { mode: 'changes', hint: '4拍ずつ押さえ替える' },

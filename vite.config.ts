@@ -131,7 +131,7 @@ export default defineConfig(({ mode }) => {
           // 各ディレクトリの専用 HTML に解決し、言語と各機能の URL を保つ。
           // 下の globPatterns ですべての専用 HTML を precache に含める。
           directoryIndex: 'index.html',
-          ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^day$/, /^from$/, /^chord$/, /^drill$/, /^practice$/, /^lesson$/, /^preset$/, /^routine$/],
+          ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^day$/, /^from$/, /^chord$/, /^drill$/, /^practice$/, /^lesson$/, /^preset$/, /^routine$/, /^report$/],
           // フォントも同梱(woff2)なので precache に含まれオフライン対応。外部フォント取得なし。
           // 日本語版の manifest はプラグインが自動登録する。二重登録で precache が止まらないよう英語版だけを指定。
           globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}', 'en/manifest.webmanifest'],

@@ -52,9 +52,9 @@ class FakeRecorder {
     this.onstop?.();
   }
 }
-function render(lesson?: TakeLesson) {
+function render(lesson?: TakeLesson, courseDay?: string) {
   harness.cursor = 0;
-  const tree = TakeRecorder({ lesson });
+  const tree = TakeRecorder({ lesson, courseDay });
   harness.effects.splice(0).forEach((run) => run());
   return tree;
 }
@@ -90,6 +90,27 @@ beforeEach(() => {
 afterEach(() => {
   harness.slots.forEach((slot) => { if (slot && typeof slot === 'object' && 'cleanup' in slot) (slot as Effect).cleanup?.(); });
   vi.restoreAllMocks(); vi.unstubAllGlobals();
+});
+
+it('コースの録音は開始時の日を記録し、同じ日の録音だけを比較する', async () => {
+  const row = (id: string, day: number, courseDay?: string): SavedTake => ({
+    id, name: id, createdAt: day * 86400000, durationMs: 1000, blob: new Blob(['audio']), courseDay,
+  });
+  harness.list.mockResolvedValue([row('other-day', 22, 'rock-2'), row('this-week', 21, 'rock-1'),
+    row('last-week', 14, 'rock-1'), row('legacy', 10)]);
+  render(undefined, 'rock-1'); await tick();
+  let tree = render(undefined, 'rock-1');
+  const list = nodes(tree).find(node => node.type === 'ul');
+  expect(text(list)).toContain('this-week');
+  expect(text(list)).toContain('last-week');
+  expect(text(list)).not.toContain('other-day');
+  expect(text(list)).not.toContain('legacy');
+  click(tree, '最新と前週をA/Bにセット');
+  click(tree, '録音を開始'); await tick();
+  tree = render(undefined, 'rock-2');
+  click(tree, '録音を停止');
+  click(render(), 'この端末に保存'); await tick();
+  expect(harness.save.mock.calls[0][0].courseDay).toBe('rock-1');
 });
 
 it('明示開始時の教材とテンポを固定し、画面の教材が変わっても未保存音声を保持する', async () => {

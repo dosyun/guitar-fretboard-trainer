@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { cancelScheduled, getAudioTime, isSoundEnabled, scheduleChord, scheduleClick, type ScheduledAudio } from '../data/audio';
-import { BACKING_EXERCISES, BLUES_CHORDS, CUSTOM_CHORD_OPTIONS, PERFORMANCE_BEATS, PERFORMANCE_COUNT_IN, RHYTHM_PATTERNS, backingFrame, loadCustomChords, parseTemporaryChords, saveCustomChords, shufflePulse, rhythmStep, type TargetDegree, type BackingPreset } from '../data/performancePractice';
+import { BACKING_EXERCISES, BLUES_CHORDS, CUSTOM_CHORD_OPTIONS, PERFORMANCE_BEATS, PERFORMANCE_COUNT_IN, RHYTHM_PATTERNS, backingExercisePreset, rhythmPreset, backingFrame, loadCustomChords, parseTemporaryChords, saveCustomChords, shufflePulse, rhythmStep, type TargetDegree, type BackingPreset } from '../data/performancePractice';
 import { createPerformanceClock } from '../data/performanceClock';
 import { recordDrill } from '../data/drillHistory';
 import { findChordStudy } from '../data/chordStudy';
@@ -17,14 +17,14 @@ function readChoice(key: string, fallback: number, max: number) {
 }
 
 export function PerformancePractice({ mode, onClose, initialPreset }: { mode: 'rhythm' | 'backing'; onClose: () => void; initialPreset?: string }) {
-  const [rhythmIndex, setRhythmIndex] = useState(() => initialPreset === 'stroke' ? 3 : readChoice('gft-option-rhythm-pattern', 0, RHYTHM_PATTERNS.length - 1));
-  const [backingIndex, setBackingIndex] = useDrillSetting('backing-exercise', 0, BACKING_EXERCISES.length - 1);
+  const [rhythmIndex, setRhythmIndex] = useState(() => rhythmPreset(initialPreset) ?? readChoice('gft-option-rhythm-pattern', 0, RHYTHM_PATTERNS.length - 1));
+  const [backingIndex, setBackingIndex] = useDrillSetting('backing-exercise', 0, BACKING_EXERCISES.length - 1, backingExercisePreset(initialPreset));
   const [temporaryChords] = useState(() => {
     if (initialPreset || mode !== 'backing') return parseTemporaryChords(initialPreset);
     try { return parseTemporaryChords(localStorage.getItem('gft-option-backing-sequence') ?? undefined); }
     catch { return null; }
   });
-  const [preset, setPreset] = useState<BackingPreset>(() => temporaryChords ? 'temporary' : initialPreset === 'blues' || initialPreset === 'custom' ? initialPreset : ['standard', 'blues', 'custom'][readChoice('gft-option-backing-preset', 0, 2)] as BackingPreset);
+  const [preset, setPreset] = useState<BackingPreset>(() => temporaryChords ? 'temporary' : backingExercisePreset(initialPreset) !== undefined ? 'standard' : initialPreset === 'blues' || initialPreset === 'custom' ? initialPreset : ['standard', 'blues', 'custom'][readChoice('gft-option-backing-preset', 0, 2)] as BackingPreset);
   const [customChords, setCustomChords] = useState(loadCustomChords);
   const [savedBpm, setBpm] = useDrillSetting(`performance-${mode}-bpm`, 60, 180);
   const bpm = savedBpm >= 30 && savedBpm % 10 === 0 ? savedBpm : 60;

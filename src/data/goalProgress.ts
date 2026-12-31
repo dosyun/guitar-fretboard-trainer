@@ -7,6 +7,14 @@ export const GOAL_PLANS = [
   { id: 'blues', title: 'ブルースギター入門', count: 14, tags: 'シャッフル 12小節' },
   { id: 'jazz', title: 'ジャズギター入門', count: 30, tags: 'コード セブンス ii-V-I ガイド音' },
   { id: 'ear', title: '耳コピ入門', count: 21, tags: '耳トレ 音程 作曲' },
+  { id: 'finger', title: '指弾き・アルペジオ入門', count: 14, tags: 'フィンガーピッキング 伴奏' },
+  { id: 'sing', title: '弾き語り伴奏入門', count: 30, tags: '歌 ストローク カポ' },
+  { id: 'rock', title: 'ロックギター入門', count: 14, tags: 'パワーコード ミュート' },
+  { id: 'rhythm', title: 'リズム感強化', count: 21, tags: '拍 カッティング マイク' },
+  { id: 'licks', title: 'ペンタフレーズ特訓', count: 30, tags: 'ソロ アドリブ TAB' },
+  { id: 'expression', title: 'チョーキング・ビブラート特訓', count: 14, tags: 'ベンド 音程 マイク' },
+  { id: 'compose', title: '作曲・コード進行入門', count: 30, tags: 'メロディ 和声 作曲' },
+  { id: 'positions', title: '指板ポジション横断', count: 21, tags: '弦移動 音名 スケール' },
 ] as const;
 export type GoalPlan = typeof GOAL_PLANS[number];
 export type CourseId = GoalPlan['id'];

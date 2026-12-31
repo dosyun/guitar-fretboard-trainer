@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
+import { parsePlan, planLink } from '../data/goalProgress';
 import { useGuitarMic } from '../hooks/useGuitarMic';
-import { deleteTake, filterTakes, listTakes, MAX_TAKE_MS, previousWeekTakes, recordingError, saveTake, takeFilename } from '../data/takeStore';
+import { deleteTake, filterTakes, listTakes, MAX_TAKE_MS, previousWeekPair, previousWeekTakes, recordingError, saveTake, takeFilename } from '../data/takeStore';
 import type { SavedTake, TakeLesson } from '../data/takeStore';
 import { t } from '../i18n';
 
 const secondary = 'min-h-12 rounded-lg border border-hair bg-panel px-3 py-2 text-sm text-ink disabled:opacity-50';
 
-export function TakeRecorder({ lesson }: { lesson?: TakeLesson }) {
+function courseInfo(key?: string) {
+  if (typeof key !== 'string') return;
+  const parsed = parsePlan(key);
+  if (!parsed?.day) return;
+  return { name: t('{0} 第{1}日', parsed.plan.title, parsed.day), href: planLink(parsed.plan.id, parsed.day) };
+}
+
+export function TakeRecorder({ lesson, courseDay }: { lesson?: TakeLesson; courseDay?: string }) {
+  const course = courseInfo(courseDay);
   const { active, pending, error, start, stop } = useGuitarMic();
   const [takes, setTakes] = useState<SavedTake[]>([]);
   const [draft, setDraft] = useState<SavedTake | null>(null);
@@ -31,14 +40,18 @@ export function TakeRecorder({ lesson }: { lesson?: TakeLesson }) {
   const selected = selectedId === null ? draft : takes.find((take) => take.id === selectedId) ?? null;
   const supported = typeof MediaRecorder !== 'undefined';
   const lessonId = filter === 'current' ? lesson?.id : filter.startsWith('lesson:') ? filter.slice(7) : undefined;
-  const visibleTakes = filterTakes(takes, filter === 'none' ? null : lessonId);
-  const comparison = lessonId ? previousWeekTakes(takes, lessonId) : null;
+  const byDay = course && (filter === 'course' || (filter === 'current' && !lesson));
+  const visibleTakes = byDay ? takes.filter(take => take.courseDay === courseDay)
+    : filterTakes(takes, filter === 'none' ? null : lessonId);
+  const comparison = byDay ? previousWeekPair(visibleTakes) : lessonId ? previousWeekTakes(takes, lessonId) : null;
+  const selectedCourse = courseInfo(selected?.courseDay);
   const lessons = new Map(takes.flatMap((take) => take.lesson ? [[take.lesson.id, take.lesson.title] as const] : []));
   if (lesson) lessons.set(lesson.id, lesson.title);
   const takeLabel = (take: SavedTake) => {
     const date = new Date(take.createdAt).toLocaleString();
     const caption = take.name === t('録音 {0}', date) ? take.name : take.name + ' · ' + date;
-    return caption + ' · ' + (take.lesson ? take.lesson.title + ' · ' + take.lesson.bpm + ' BPM' : t('教材・テンポ未指定'));
+    const day = courseInfo(take.courseDay);
+    return [caption, day?.name, take.lesson ? take.lesson.title + ' · ' + take.lesson.bpm + ' BPM' : !day ? t('教材・テンポ未指定') : ''].filter(Boolean).join(' · ');
   };
 
   useEffect(() => { stopMic.current = stop; }, [stop]);
@@ -150,6 +163,7 @@ export function TakeRecorder({ lesson }: { lesson?: TakeLesson }) {
           id: crypto.randomUUID(), name: t('録音 {0}', new Date(createdAt).toLocaleString()),
           createdAt, durationMs: Math.min(MAX_TAKE_MS, Math.max(1, performance.now() - startedAt)), blob,
           ...(recordingLesson ? { lesson: recordingLesson } : {}),
+          ...(course ? { courseDay } : {}),
         };
         setDraft(take);
         setSelectedId(null);
@@ -231,7 +245,8 @@ export function TakeRecorder({ lesson }: { lesson?: TakeLesson }) {
   return <section className="rounded-2xl border border-hair border-t-case-edge bg-surface p-3 sm:p-5 space-y-3">
     <h2 className="font-semibold text-ink">録音・聴き比べ</h2>
     <p className="text-sm text-dim">最長60秒。画面を離れる前に、残したい録音を保存してください。</p>
-    <p className="text-sm text-ink">{lesson ? t('今回の教材: {0} · {1} BPM', lesson.title, lesson.bpm) : '今回の録音: 教材・テンポ未指定'}</p>
+    {course && <p className="text-sm text-ink">{t('録音先: {0}', course.name)}</p>}
+    {(lesson || !course) && <p className="text-sm text-ink">{lesson ? t('今回の教材: {0} · {1} BPM', lesson.title, lesson.bpm) : '今回の録音: 教材・テンポ未指定'}</p>}
     <div className="rounded-lg bg-glass p-3 text-center">
       <div className="font-mono tabular-nums text-6xl text-accent" aria-label={t('録音時間')}>{String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}</div>
       <p className="text-sm text-dim" role="status">{recording ? '録音中（60秒で自動停止）' : '停止中'}</p>
@@ -241,7 +256,8 @@ export function TakeRecorder({ lesson }: { lesson?: TakeLesson }) {
     {(error || notice) && <p className="text-sm text-dim" role="status">{error ? t(error) : t(notice)}</p>}
     {selected && <div className="space-y-3 border-t border-hair pt-3">
       <p className="break-words text-sm text-dim">{selectedId === null ? '未保存の録音' : '保存済みの録音'} · {Math.ceil(selected.durationMs / 1000)} s</p>
-      <p className="break-words text-sm text-dim">{new Date(selected.createdAt).toLocaleString()} · {selected.lesson ? `${selected.lesson.title} · ${selected.lesson.bpm} BPM` : '教材・テンポ未指定'}</p>
+      {selectedCourse && !disabled && <a className="flex min-h-12 items-center text-sm text-ink underline" href={selectedCourse.href}>{t('課題を開く: {0}', selectedCourse.name)}</a>}
+      <p className="break-words text-sm text-dim">{new Date(selected.createdAt).toLocaleString()} · {selected.lesson ? `${selected.lesson.title} · ${selected.lesson.bpm} BPM` : selectedCourse?.name ?? '教材・テンポ未指定'}</p>
       <label className="block text-sm text-ink">録音の名前<input className="mt-1 min-h-12 w-full rounded-lg border border-hair bg-panel px-3 text-ink" maxLength={80} value={name} disabled={disabled} onChange={(event) => setName(event.target.value)} /></label>
       <audio ref={player} controls src={source?.blob === selected.blob ? source.url : undefined} className="w-full" onLoadedData={() => {
         if (autoPlay.current) {
@@ -258,19 +274,20 @@ export function TakeRecorder({ lesson }: { lesson?: TakeLesson }) {
       <h3 className="text-sm font-semibold text-ink">保存済み録音</h3>
       <p className="text-sm text-dim">このブラウザの専用領域に保存します。練習履歴の削除では消えません。ここから個別に削除してください。ブラウザのデータ消去で失われるため、必要な音声はダウンロードしてください。</p>
       <label className="flex flex-wrap items-center gap-2 text-sm text-ink">教材で絞り込み<select className="min-h-12 min-w-0 rounded-lg border border-hair bg-panel px-3" value={filter} disabled={disabled} onChange={(event) => { setFilter(event.target.value); setA(''); setB(''); }}>
-        <option value="current">{lesson ? t('今回の教材: {0}', lesson.title) : 'すべての録音'}</option>
-        {lesson && <option value="all">すべての録音</option>}
+        <option value="current">{lesson ? t('今回の教材: {0}', lesson.title) : course?.name ?? 'すべての録音'}</option>
+        {lesson && course && <option value="course">{course.name}</option>}
+        {(lesson || course) && <option value="all">すべての録音</option>}
         <option value="none">教材未指定（以前の録音を含む）</option>
         {[...lessons].map(([id, title]) => <option key={id} value={`lesson:${id}`}>{title}</option>)}
       </select></label>
-      {lessonId && <div className="space-y-2 border-t border-hair pt-3">
+      {(lessonId || byDay) && <div className="space-y-2 border-t border-hair pt-3">
         <h3 className="text-sm font-semibold text-ink">最新と前週の録音</h3>
         {comparison ? <>
           <p className="text-sm text-dim">{t('最新録音の7日前±2日（5〜9日前）: {0} 〜 {1}', new Date(comparison.from).toLocaleString(), new Date(comparison.to).toLocaleString())}</p>
           {comparison.previous ? <>
             <p className="break-words text-sm text-dim">A · {takeLabel(comparison.latest)}</p>
             <p className="break-words text-sm text-dim">B · {takeLabel(comparison.previous)}</p>
-            {comparison.latest.lesson?.bpm !== comparison.previous.lesson?.bpm && <p className="text-sm text-dim">テンポが異なる録音です。表示されたBPMを確認して比較してください。</p>}
+            {comparison.latest.lesson && comparison.previous.lesson && comparison.latest.lesson.bpm !== comparison.previous.lesson.bpm && <p className="text-sm text-dim">テンポが異なる録音です。表示されたBPMを確認して比較してください。</p>}
             <button type="button" className={secondary} disabled={disabled} onClick={() => { setA(comparison.latest.id); setB(comparison.previous!.id); }}>最新と前週をA/Bにセット</button>
           </> : <p className="text-sm text-dim">この期間に同じ教材の録音はありません。</p>}
         </> : <p className="text-sm text-dim">この教材の保存済み録音はありません。</p>}

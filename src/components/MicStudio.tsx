@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
 import { getMidiAt } from '../data/fretboard';
 import { describePitch, detectGuitarPitch, midiLabel } from '../data/guitarPitch';
 import { ANSWER_CENTS, NOTE_COUNT, noteRound, PitchGate, TUNE_CENTS } from '../data/playedNotes';
 import { recordDrill } from '../data/drillHistory';
 import { useGuitarMic } from '../hooks/useGuitarMic';
 import { usePracticeSetting } from '../hooks/usePracticeSetting';
+import { CourseOrigin } from './courseOrigin';
 import { TakeRecorder } from './TakeRecorder';
 import { MIC_MODES, micMode } from '../data/micModes';
 
@@ -21,6 +22,7 @@ export function MicStudio({ preset, onSelect, onClose }: {
   onSelect: (mode: string) => void;
   onClose: () => void;
 }) {
+  const origin = useContext(CourseOrigin);
   const mode = micMode(preset).id;
   return <section aria-labelledby="studio-title" className="mx-auto w-full max-w-3xl space-y-3">
     <header className="flex items-center justify-between gap-2">
@@ -35,7 +37,7 @@ export function MicStudio({ preset, onSelect, onClose }: {
         </div>)}
     </nav>
     <Suspense key={mode} fallback={<p role="status" className="text-sm text-dim">読み込み中…</p>}>
-      {mode === 'record' ? <TakeRecorder /> : mode === 'timing' ? <TimingPractice /> :
+      {mode === 'record' ? <TakeRecorder courseDay={origin} /> : mode === 'timing' ? <TimingPractice /> :
         mode === 'bend' || mode === 'vibrato' || mode === 'scale' ? <PitchLab mode={mode} /> :
         <PitchPanel quiz={mode === 'play'} />}
     </Suspense>

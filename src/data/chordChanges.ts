@@ -30,6 +30,10 @@ export const CHORD_CHANGE_TEMPOS = Array.from({ length: 16 }, (_, index) => 30 +
 export function chordChangePreset(preset?: string): { pairIndex: number; section: number | null } | undefined {
   if (preset === 'barre') return { pairIndex: CHORD_CHANGE_PAIRS.findIndex((pair) => pair.id === 'barre-c-f-dm-g7'), section: null };
   if (!preset) return undefined;
+  if (preset.startsWith('pair:')) {
+    const pairIndex = CHORD_CHANGE_PAIRS.findIndex(pair => pair.id === preset.slice(5));
+    return pairIndex < 0 ? undefined : { pairIndex, section: null };
+  }
   for (const [pairIndex, pair] of CHORD_CHANGE_PAIRS.entries()) {
     const section = pair.chords.findIndex((slug, index) => `${slug}-${pair.chords[(index + 1) % pair.chords.length]}` === preset);
     if (section !== -1) return { pairIndex, section };

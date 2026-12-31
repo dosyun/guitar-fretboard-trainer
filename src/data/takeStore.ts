@@ -11,6 +11,7 @@ export interface SavedTake {
   durationMs: number;
   blob: Blob;
   lesson?: TakeLesson;
+  courseDay?: string;
 }
 
 export const TAKE_DB = 'gft-recorded-takes-v1';
@@ -23,7 +24,11 @@ export function filterTakes(takes: SavedTake[], lessonId?: string | null): Saved
 }
 
 export function previousWeekTakes(takes: SavedTake[], lessonId: string) {
-  const matching = filterTakes(takes, lessonId).sort((a, b) => b.createdAt - a.createdAt);
+  return previousWeekPair(filterTakes(takes, lessonId));
+}
+
+export function previousWeekPair(takes: SavedTake[]) {
+  const matching = [...takes].sort((a, b) => b.createdAt - a.createdAt);
   const latest = matching[0] ?? null;
   if (!latest) return null;
   const day = 24 * 60 * 60 * 1000;

@@ -1,4 +1,7 @@
 export const takeRecorderEnglish: Record<string, string> = {
+  '{0} 第{1}日': '{0} · Day {1}',
+  '録音先: {0}': 'Save recordings to: {0}',
+  '課題を開く: {0}': 'Open exercise: {0}',
   '教材・テンポ未指定': 'Lesson and tempo not specified',
   '今回の教材: {0} · {1} BPM': 'Current lesson: {0} · {1} BPM',
   '今回の録音: 教材・テンポ未指定': 'Current recording: lesson and tempo not specified',

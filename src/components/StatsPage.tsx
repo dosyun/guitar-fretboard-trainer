@@ -53,17 +53,10 @@ export function StatsPage({ maxFret, accidental, onDrill, onDrillString, onDrill
   const unfinalizedCount = attempts.filter((attempt) => !completedSessionIds.has(attempt.sessionId)).length;
 
   return (
-    <div className="mx-auto w-full max-w-5xl min-w-0 space-y-8">
-      <div className="text-xs font-medium text-dim flex items-center gap-2">
-        練習の記録
-      </div>
+    <div className="mx-auto w-full max-w-5xl min-w-0 space-y-4 sm:space-y-6">
+      <h2 className="text-xl font-semibold tracking-tight text-ink">成績と弱点</h2>
 
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold tracking-tight text-ink">成績と弱点</h2>
-        <p className="text-sm leading-relaxed text-dim">正答率と反応時間を、指板の場所ごと・度数ごとに集計しています。</p>
-      </div>
-
-      <WeeklyProgress attempts={attempts} />
+      <WeeklyProgress attempts={attempts} accidental={accidental} onDrill={onDrill} />
       {currentLanguageUrl() === '/fretboard/' && <PracticeCalendar />}
       <CourseProgress />
       <DrillLog />

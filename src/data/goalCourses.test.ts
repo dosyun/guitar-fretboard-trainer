@@ -7,6 +7,8 @@ import { findChordStudy } from './chordStudy';
 import { parseTemporaryChords } from './performancePractice';
 import { PHRASE_EXERCISES } from './phrasePractice';
 import { parsePhrasePreset } from './phrasePreset';
+import { ACCOMPANIMENT_EXERCISES } from './accompaniment';
+import { MIC_MODES } from './micModes';
 import { techniqueIndex } from './techniques';
 import { clearPracticeData } from './practiceStore';
 
@@ -21,13 +23,14 @@ beforeEach(() => { storage = new MemoryStorage(); vi.stubGlobal('localStorage', 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('目的別コースの教材と遷移先', () => {
-  it('7コース計146日がカタログの予定日数に一致し、各日に具体的な練習と達成基準がある', () => {
-    expect(GOAL_COURSES).toHaveLength(7);
-    expect(new Set(GOAL_COURSES.map(({ id }) => id)).size).toBe(7);
+  it('15コース計320日がカタログの予定日数に一致し、各日に具体的な練習と達成基準がある', () => {
+    expect(GOAL_COURSES).toHaveLength(15);
+    expect(new Set(GOAL_COURSES.map(({ id }) => id)).size).toBe(15);
     expect(Object.fromEntries(GOAL_COURSES.map(({ id, days }) => [id, days.length]))).toEqual({
       barre: 7, changes: 14, notes: 30, improv: 30, blues: 14, jazz: 30, ear: 21,
+      finger: 14, sing: 30, rock: 14, rhythm: 21, licks: 30, expression: 14, compose: 30, positions: 21,
     });
-    expect(GOAL_COURSES.reduce((total, { days }) => total + days.length, 0)).toBe(146);
+    expect(GOAL_COURSES.reduce((total, { days }) => total + days.length, 0)).toBe(320);
     for (const plan of GOAL_PLANS) {
       const course = GOAL_COURSES.find(({ id }) => id === plan.id)!;
       expect(course.title).toBe(plan.title);
@@ -41,7 +44,13 @@ describe('目的別コースの教材と遷移先', () => {
     }
   });
 
-  it('全146日のリンクが実在する練習・コードへつながり、presetも実装で解決できる', () => {
+  it('ペンタフレーズ特訓で全30課題に一度ずつ取り組む', () => {
+    const days = GOAL_COURSES.find(item => item.id === 'licks')!.days;
+    const indexes = days.map(day => parsePhrasePreset(new URLSearchParams(day.query).get('preset') ?? undefined)?.index);
+    expect(new Set(indexes)).toEqual(new Set(PHRASE_EXERCISES.map((_, index) => index)));
+  });
+
+  it('全320日のリンクが実在する練習・コードへつながり、presetも実装で解決できる', () => {
     const practiceModes = ['basic', 'chord-tone', 'progression', 'triad', 'key-func', 'ear', 'guide'];
     for (const course of GOAL_COURSES) for (const day of course.days) {
       const context = `${course.id}: ${day.title}: ${day.query}`;
@@ -66,9 +75,13 @@ describe('目的別コースの教材と遷移先', () => {
         else if (drill === 'techniques') expect(techniqueIndex(preset ?? undefined), context).toBeGreaterThanOrEqual(0);
         else if (drill === 'phrases') {
           const selection = parsePhrasePreset(preset ?? undefined);
-          expect(selection, context).toMatchObject({ root: 9, mode: 'play' });
+          expect(selection, context).toBeDefined();
+          if (course.id === 'improv') expect(selection, context).toMatchObject({ root: 9, mode: 'play' });
           expect(day.task, context).toContain(PHRASE_EXERCISES[selection!.index].title);
-        } else if (drill === 'backing') {
+        } else if (drill === 'accompaniment') expect(ACCOMPANIMENT_EXERCISES.some(item => item.id === preset), context).toBe(true);
+        else if (drill === 'mic') expect(MIC_MODES.some(item => item.id === preset), context).toBe(true);
+        else if (drill === 'rhythm') expect([null, 'stroke'], context).toContain(preset);
+        else if (drill === 'backing') {
           if (preset !== 'blues' && preset !== 'custom') expect(parseTemporaryChords(preset ?? undefined), context).not.toBeNull();
         } else expect(preset, context).toBeNull();
       }

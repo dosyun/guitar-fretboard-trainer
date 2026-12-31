@@ -1,10 +1,12 @@
 import { currentLanguageUrl } from '../i18n';
-import { GOAL_PLANS, planLink, readProgress } from '../data/goalProgress';
+import { GOAL_PLANS, lastPlan, planLink, readProgress } from '../data/goalProgress';
 import { readTechniqueAchievements, TECHNIQUES } from '../data/techniques';
 
 export function CourseProgress() {
   if (currentLanguageUrl() !== '/fretboard/') return null;
-  const plans = GOAL_PLANS.map(plan => ({ plan, done: readProgress(plan).done.length })).filter(p => p.done);
+  const last = lastPlan();
+  const plans = GOAL_PLANS.map(plan => ({ plan, done: readProgress(plan).done.length }))
+    .filter(p => p.done || p.plan === last).sort((a, b) => Number(b.plan === last) - Number(a.plan === last));
   const achieved = readTechniqueAchievements();
   const techniques = TECHNIQUES.filter(t => achieved[t.id]);
   if (!plans.length && !techniques.length) return null;
@@ -19,6 +21,7 @@ export function CourseProgress() {
         </a>
       </li>)}
     </ul>
+    <a href="/fretboard/?drill=courses" className="flex min-h-12 items-center border-t border-hair text-sm text-ink hover:underline">目的別コース一覧 ›</a>
     {techniques.length > 0 && <details>
       <summary className="min-h-12 cursor-pointer py-3 text-sm text-ink">{`達成した奏法  ${techniques.length} / ${TECHNIQUES.length}`}</summary>
       {techniques.map(t => <a className="flex min-h-12 items-center justify-between border-t border-hair text-sm text-ink hover:underline"

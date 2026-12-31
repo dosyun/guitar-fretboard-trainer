@@ -25,6 +25,7 @@ import { activityLink } from './data/activityLink';
 import { routineAtEntry } from './data/routine';
 import { RoutineBar } from './components/PracticeRoutine';
 import { FavoriteButton } from './components/Favorites';
+import { CourseOrigin } from './components/courseOrigin';
 import { parsePlan, planLink } from './data/goalProgress';
 import { usePracticeSetting } from './hooks/usePracticeSetting';
 import { PRACTICE_ROOTS, readPracticeSetting, writePracticeSetting } from './data/practiceSettings';
@@ -165,7 +166,7 @@ function App() {
     const params = new URLSearchParams(window.location.search);
     const lesson = LESSONS.find((item) => item.id === params.get('lesson'));
     const practice = PRACTICE_MODE_GROUPS.flatMap((g) => g.modes).find((item) => item.v === params.get('practice'));
-    return { lesson, practice };
+    return { lesson, practice, report: params.get('report') === 'week' };
   });
   const [initialDrill] = useState(() => readPracticalDrill(window.location.pathname, window.location.search));
   const [initialPreset, setInitialPreset] = useState(() => initialDrill
@@ -180,7 +181,7 @@ function App() {
     ? findChordStudy(new URLSearchParams(window.location.search).get('chord')) : undefined);
   const [view, setView] = useState<AppView>(() =>
     initialCourseRoute ? 'course'
-      : initialDrill || entry.practice || /\/ear-training\/?$/.test(window.location.pathname) ? 'practice' : study || entry.lesson ? 'theory' : 'home');
+      : initialDrill || entry.practice || /\/ear-training\/?$/.test(window.location.pathname) ? 'practice' : study || entry.lesson ? 'theory' : entry.report ? 'stats' : 'home');
   const [theoryTab, setTheoryTab] = useState<TheoryTab>(study ? 'open' : 'learn');
   const activeStudy = view === 'theory' && theoryTab === 'open' ? study : undefined;
   const [learnOpenId, setLearnOpenId] = useState<string | undefined>(entry.lesson?.id);
@@ -246,6 +247,8 @@ function App() {
     if ((originPlan || routine) && view === 'practice' && !activeDrill) params.set('practice', practiceMode);
     else params.delete('practice');
     params.delete('lesson');
+    if (view === 'stats' && home === '/fretboard/') params.set('report', 'week');
+    else params.delete('report');
     if (home === '/fretboard/') {
       if (activeStudy) rememberActivity('?chord=' + activeStudy.slug, activeStudy.name);
       if (activityQuery && activityTitle) rememberActivity(activityQuery, activityTitle);
@@ -693,9 +696,10 @@ function App() {
       <SideNav view={view} onChange={changeView} />
 
       {/* 主ナビは画面下部（モバイルの親指リーチ）。BottomNav は末尾に固定配置 */}
+      <CourseOrigin.Provider value={originPlan?.day ? originPlan.plan.id + '-' + originPlan.day : undefined}>
       <main data-performance={activeDrill} className="flex-1 flex flex-col gap-3 px-3 pt-3 pb-24 sm:gap-6 sm:px-8 sm:pt-6 lg:pb-8 w-full min-w-0">
         {routine && view === 'practice' && <RoutineBar plan={routine} onExit={() => setRoutine(undefined)} />}
-        {originPlan?.day && (view === 'practice' || view === 'theory') && <a
+        {originPlan?.day && (view === 'practice' || view === 'theory' || view === 'stats') && <a
           href={planLink(originPlan.plan.id, originPlan.day)}
           className="inline-flex min-h-11 items-center gap-2 self-start text-sm text-ink hover:underline">
           <span aria-hidden="true">‹</span>{`${originPlan.plan.title}の第${originPlan.day}日に戻る`}
@@ -1316,6 +1320,7 @@ function App() {
         )}
         </Suspense>
       </main>
+      </CourseOrigin.Provider>
 
       <BottomNav view={view} onChange={changeView} />
     </div>
