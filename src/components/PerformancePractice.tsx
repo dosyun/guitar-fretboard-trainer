@@ -4,6 +4,7 @@ import { BACKING_EXERCISES, BLUES_CHORDS, CUSTOM_CHORD_OPTIONS, PERFORMANCE_BEAT
 import { createPerformanceClock } from '../data/performanceClock';
 import { recordDrill } from '../data/drillHistory';
 import { findChordStudy } from '../data/chordStudy';
+import { LessonRecording, MicPracticeLink } from './LessonRecording';
 import { useDrillSetting } from '../hooks/useDrillSetting';
 import { VoicingDiagram } from './VoicingDiagram';
 
@@ -192,5 +193,8 @@ export function PerformancePractice({ mode, onClose, initialPreset }: { mode: 'r
       {finished && <div className="space-y-2 border-t border-hair pt-3"><p className="text-sm text-dim">練習した拍数 <span className="font-mono text-ink">{count}</span> ／ 練習時間 <span className="font-mono text-ink">{Math.round(seconds)}</span> 秒</p><p className="text-sm text-ink">{mode === 'rhythm' ? '裏拍でも手が止まらなかったか、弾く向きが崩れなかったかを確認します。' : 'コードが替わっても狙う音を見つけられたか、音を伸ばして確かめます。'}</p><button type="button" className={`${secondary} w-full`} onClick={() => { reset(); setBpm(Math.max(30, bpm - 10)); }}>10 BPM下げて準備</button></div>}
       <details className="text-sm text-dim"><summary className="flex min-h-12 cursor-pointer items-center">練習のヒント</summary><p className="py-2 leading-relaxed">{mode === 'rhythm' ? pattern.advice : looping ? '1コードを4拍ずつ、終了するまで繰り返します。1巡弾けたら完了として記録します。' : '1コードを4拍ずつ、全8小節練習します。まずルートを弾き、慣れたら3度と5度を選びます。図の弦番号と位置例を確認します。'}</p><p>音のON/OFFは設定に従います。タブを離れると一時停止します。</p><p>マイクでの採点はありません。手元のギターの音で確かめます。</p></details>
     </div>
+    {mode === 'rhythm' && <MicPracticeLink mode="timing" />}
+    <LessonRecording id={mode === 'rhythm' ? 'rhythm:' + pattern.id : 'backing:' + chords.join(',') + ':' + target + ':' + Number(!!shuffle)}
+      title={label} bpm={bpm} />
   </section>;
 }

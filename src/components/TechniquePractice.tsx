@@ -5,6 +5,7 @@ import type { ScheduledAudio } from '../data/audio';
 import { recordDrill } from '../data/drillHistory';
 import { PhraseTransport } from '../data/phrasePractice';
 import { TECHNIQUES, readTechniqueAchievements, saveTechniqueAchievement, techniqueIndex, techniqueMidi } from '../data/techniques';
+import { LessonRecording, MicPracticeLink } from './LessonRecording';
 import { useDrillSetting } from '../hooks/useDrillSetting';
 
 const CourseCriterion = lazy(() => import('./CourseCriterion').then(m => ({ default: m.CourseCriterion })));
@@ -100,6 +101,8 @@ export function TechniquePractice({ initialPreset, onClose, onSelect, originPlan
       {saved && <p role="status" className="text-xs text-correct">{saved}</p>}
     </div>
     <p className="text-sm text-ink">{exercise.action}</p>
+    {(exercise.id === 'bend' || exercise.id === 'vibrato') && <MicPracticeLink mode={exercise.id} />}
+    <LessonRecording id={'techniques:' + exercise.id} title={exercise.title} bpm={bpm} />
     <details className="border-t border-hair py-2 text-sm text-ink"><summary className="min-h-12 cursor-pointer py-3">動作のコツ・奏法記号</summary><div className="space-y-3 pb-3"><p>{exercise.tip}</p><p>{exercise.symbols}</p><p>{exercise.correction}</p><p className="text-dim">指番号1・2・3・4は人差指・中指・薬指・小指です。押弦側の手を指します。</p><p className="text-dim">TABは上が1弦、下が6弦。左利きでもTABの上下と時間の向きは同じです。</p>{leftHanded && <p className="text-dim">左利き設定です。押弦は右手、ピッキングは左手で行います。</p>}</div></details>
     {originPlan?.day && <Suspense fallback={null}><CourseCriterion plan={originPlan.plan} day={originPlan.day} technique={exercise.id} /></Suspense>}
     <div className="space-y-2 border-t border-hair pt-3"><h2 className="text-sm font-semibold text-ink">奏法単独の達成基準・自己評価</h2><p className="text-sm text-ink">{exercise.criterion}</p><button type="button" className={secondary} aria-pressed={!!achievements[exercise.id]} onClick={rate}>{achievements[exercise.id] ? '達成済み・取り消す' : '基準を満たした・達成にする'}</button><p className="text-xs text-dim">自己評価は奏法ごとに端末へ保存します。録音・演奏の自動採点は行いません。</p>{storageError && <p role="status" className="text-sm text-wrong">自己評価を保存できませんでした。端末の保存設定を確認してください。</p>}</div>

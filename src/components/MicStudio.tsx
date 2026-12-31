@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { getMidiAt } from '../data/fretboard';
 import { describePitch, detectGuitarPitch, midiLabel } from '../data/guitarPitch';
 import { ANSWER_CENTS, NOTE_COUNT, noteRound, PitchGate, TUNE_CENTS } from '../data/playedNotes';
@@ -6,30 +6,41 @@ import { recordDrill } from '../data/drillHistory';
 import { useGuitarMic } from '../hooks/useGuitarMic';
 import { usePracticeSetting } from '../hooks/usePracticeSetting';
 import { TakeRecorder } from './TakeRecorder';
+import { MIC_MODES, micMode } from '../data/micModes';
 
-const tabs = [['tuner', 'チューナー'], ['play', '弾いて回答'], ['record', '録音']] as const;
+const PitchLab = lazy(() => import('./PitchLab').then(m => ({ default: m.PitchLab })));
+const TimingPractice = lazy(() => import('./TimingPractice').then(m => ({ default: m.TimingPractice })));
 const strings = Array.from({ length: 6 }, (_, i) => getMidiAt(i, 0));
 const primary = 'min-h-12 w-full rounded-lg bg-accent px-3 font-semibold text-bg';
 const secondary = 'min-h-12 rounded-lg border border-hair bg-panel px-3 text-sm text-ink';
-const toggle = 'min-h-12 rounded-lg border border-hair bg-panel px-1 text-sm text-ink aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent';
+const switchStyle = 'min-h-12 rounded-lg border border-hair bg-panel px-1 text-ink aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent';
+const toggle = switchStyle + ' text-sm';
 
 export function MicStudio({ preset, onSelect, onClose }: {
   preset?: string;
   onSelect: (mode: string) => void;
   onClose: () => void;
 }) {
-  const mode = tabs.find(([id]) => id === preset)?.[0] ?? 'tuner';
+  const mode = micMode(preset).id;
   return <section aria-labelledby="studio-title" className="mx-auto w-full max-w-3xl space-y-3">
     <header className="flex items-center justify-between gap-2">
       <h1 id="studio-title" className="text-xl font-semibold text-ink">マイク練習</h1>
       <button type="button" onClick={onClose} className={secondary}>ホームに戻る</button>
     </header>
-    <nav aria-label="マイクの使い方" className="grid grid-cols-3 gap-1.5">
-      {tabs.map(([id, title]) => <button key={id} aria-pressed={mode === id} className={toggle}
-        onClick={() => onSelect(id)}>{title}</button>)}
+    <nav aria-label="マイクの使い方" className="space-y-1.5">
+      {[MIC_MODES.slice(0, 3), MIC_MODES.slice(3)].map((group, i) =>
+        <div key={i} className={i ? 'grid grid-cols-2 gap-1.5 sm:grid-cols-4' : 'grid grid-cols-3 gap-1.5'}>
+          {group.map(({ id, label }) => <button key={id} type="button" aria-pressed={mode === id} className={i ? switchStyle + ' text-xs sm:text-sm' : toggle}
+            onClick={() => onSelect(id)}>{label}</button>)}
+        </div>)}
     </nav>
-    {mode === 'record' ? <TakeRecorder /> : <PitchPanel key={mode} quiz={mode === 'play'} />}
-    <p className="text-xs leading-relaxed text-dim">音声はこの端末で処理し、外部には送りません。画面を離れるとマイクは停止します。</p>
+    <Suspense key={mode} fallback={<p role="status" className="text-sm text-dim">読み込み中…</p>}>
+      {mode === 'record' ? <TakeRecorder /> : mode === 'timing' ? <TimingPractice /> :
+        mode === 'bend' || mode === 'vibrato' || mode === 'scale' ? <PitchLab mode={mode} /> :
+        <PitchPanel quiz={mode === 'play'} />}
+    </Suspense>
+    {(mode === 'record' || mode === 'play' || mode === 'tuner') &&
+      <p className="text-xs leading-relaxed text-dim">音声はこの端末で処理し、外部には送りません。画面を離れるとマイクは停止します。</p>}
   </section>;
 }
 

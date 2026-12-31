@@ -2,6 +2,9 @@ import { practiceCalendarEnglish } from './practiceCalendar';
 import { favoritesEnglish } from './favorites';
 import { accompanimentEnglish } from './accompaniment';
 import { dailyEnglish } from './daily';
+import { pitchLabEnglish } from './pitchLab';
+import { timingPracticeEnglish } from './timingPractice';
+import { micModesEnglish } from './micModes';
 import { studioEnglish } from './studio';
 import { guitarMicEnglish } from './guitarMic';
 import { takeRecorderEnglish } from './takeRecorder';
@@ -62,6 +65,9 @@ const en: Record<string, string> = {
   ...favoritesEnglish,
   ...accompanimentEnglish,
   ...dailyEnglish,
+  ...pitchLabEnglish,
+  ...timingPracticeEnglish,
+  ...micModesEnglish,
   ...studioEnglish,
   ...guitarMicEnglish,
   ...takeRecorderEnglish,

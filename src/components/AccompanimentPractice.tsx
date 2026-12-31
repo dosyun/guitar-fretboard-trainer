@@ -4,6 +4,7 @@ import type { ScheduledAudio } from '../data/audio';
 import { ACCOMPANIMENT_EXERCISES, accompanimentChord, accompanimentIndex, accompanimentMidi } from '../data/accompaniment';
 import { recordDrill } from '../data/drillHistory';
 import { PhraseTransport } from '../data/phrasePractice';
+import { LessonRecording } from './LessonRecording';
 import { useDrillSetting } from '../hooks/useDrillSetting';
 
 const secondary = 'min-h-12 rounded-lg border border-hair bg-panel px-3 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
@@ -111,6 +112,8 @@ export function AccompanimentPractice({ initialPreset, onSelect, onClose }: { in
       {message && <p role="status" className="text-xs text-ink">{message}</p>}
     </div>
     <p className="text-sm text-ink">{exercise.procedure}</p>
+    <LessonRecording id={'accompaniment:' + exercise.id + ':' + offset}
+      title={exercise.id === 'capo' ? exercise.title + ' · ' + offset + 'F' : exercise.title} bpm={bpm} />
     <details className="border-t border-hair text-sm text-ink"><summary className="min-h-12 cursor-pointer py-3">押弦と動作のコツ</summary><div className="space-y-3 pb-3"><p>{exercise.tip}</p><p>押弦の指番号は1が人差指、2が中指、3が薬指、4が小指。0は開放弦です。p・i・m・aは弾く側の指を指します。</p><p className="font-mono">{[...new Map(exercise.steps.flatMap(item=>item.notes).map(note=>[`${note.string}-${note.fret}`,note])).values()].map(note => `${6-note.string}弦${note.fret}F: 指${note.finger}`).join(' / ')}</p></div></details>
     <div className="space-y-2 border-t border-hair pt-3 text-sm text-ink"><h2 className="font-semibold">段階練習</h2><ol className="list-decimal space-y-2 pl-6"><li>40 BPMで弦と動作を1区画ずつ確認します。</li><li>見本音をONにし、指定テンポで止まらず1周弾きます。</li><li>見本音をOFFにし、クリックだけで達成基準を確認します。</li></ol></div>
     <div className="space-y-2 border-t border-hair pt-3 text-sm text-ink"><h2 className="font-semibold">達成基準・自己評価</h2><p>{exercise.criterion}</p><button type="button" className={secondary} aria-pressed={!!(achieved & (1<<index))} onClick={assess}>{achieved & (1<<index) ? '達成済み・取り消す':'基準を満たした・達成にする'}</button></div>

@@ -1,14 +1,39 @@
+export interface TakeLesson {
+  id: string;
+  title: string;
+  bpm: number;
+}
+
 export interface SavedTake {
   id: string;
   name: string;
   createdAt: number;
   durationMs: number;
   blob: Blob;
+  lesson?: TakeLesson;
 }
 
 export const TAKE_DB = 'gft-recorded-takes-v1';
 const STORE = 'takes';
 export const MAX_TAKE_MS = 60_000;
+
+// Undefined includes legacy takes; null selects only takes without a lesson.
+export function filterTakes(takes: SavedTake[], lessonId?: string | null): SavedTake[] {
+  return takes.filter((take) => lessonId === undefined || (lessonId === null ? !take.lesson : take.lesson?.id === lessonId));
+}
+
+export function previousWeekTakes(takes: SavedTake[], lessonId: string) {
+  const matching = filterTakes(takes, lessonId).sort((a, b) => b.createdAt - a.createdAt);
+  const latest = matching[0] ?? null;
+  if (!latest) return null;
+  const day = 24 * 60 * 60 * 1000;
+  const target = latest.createdAt - 7 * day;
+  const from = target - 2 * day;
+  const to = target + 2 * day;
+  const previous = matching.filter((take) => take.id !== latest.id && take.createdAt >= from && take.createdAt <= to)
+    .sort((a, b) => Math.abs(a.createdAt - target) - Math.abs(b.createdAt - target) || b.createdAt - a.createdAt)[0] ?? null;
+  return { latest, previous, from, to };
+}
 
 export function recordingError(error: unknown): string {
   const name = error instanceof Error || (typeof error === 'object' && error !== null && 'name' in error)
@@ -65,7 +90,9 @@ export async function saveTake(take: SavedTake): Promise<void> {
   if (!take.id || !take.name.trim() || take.name.length > 80 || !(take.blob instanceof Blob)
     || take.blob.size === 0 || !take.blob.type.startsWith('audio/')
     || !Number.isFinite(take.durationMs) || take.durationMs <= 0 || take.durationMs > MAX_TAKE_MS
-    || !Number.isFinite(take.createdAt)) throw new Error('録音データまたは名前が不正です。');
+    || !Number.isFinite(take.createdAt)
+    || (take.lesson !== undefined && (!take.lesson.id.trim() || !take.lesson.title.trim()
+      || !Number.isFinite(take.lesson.bpm) || take.lesson.bpm <= 0))) throw new Error('録音データまたは名前が不正です。');
   await transact('readwrite', (store) => store.put({ ...take, name: take.name.trim() }));
 }
 

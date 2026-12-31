@@ -179,6 +179,7 @@ export function HomePage({ accidental, maxFret, dailyLength, goal, onStartGoal, 
             {japanese && <nav aria-label="ギターの音を使う" className="flex items-center justify-around gap-1 border-t border-hair text-sm text-ink">
               <a className="flex min-h-12 items-center hover:underline" href="/fretboard/?drill=mic&preset=tuner">チューナー</a>
               <a className="flex min-h-12 items-center hover:underline" href="/fretboard/?drill=mic&preset=play">弾いて回答</a>
+              <a className="flex min-h-12 items-center hover:underline" href="/fretboard/?drill=mic&preset=bend">マイク判定</a>
               <a className="flex min-h-12 items-center hover:underline" href="/fretboard/?drill=mic&preset=record">録音</a>
             </nav>}
           </div>

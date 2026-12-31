@@ -1,0 +1,18 @@
+export const micModesEnglish: Record<string, string> = {
+  'マイクで試す ↗': 'Try with the mic ↗',
+  'この課題を録音・聴き比べ': 'Record and compare this exercise',
+  'チョーキング判定': 'Bend accuracy',
+  'ビブラート分析': 'Vibrato analysis',
+  'スケール実演判定': 'Play a scale',
+  'リズム判定': 'Rhythm check',
+  'マイク判定': 'Mic practice',
+  'チューナー・奏法判定・リズム・録音': 'Tuner, technique, rhythm and recording',
+  'マイク チョーキング ベンド 半音 全音 音程 グラフ 奏法': 'microphone bends semitone whole step pitch graph technique',
+  'マイク ビブラート 揺れ幅 周期 グラフ 奏法': 'microphone vibrato depth period graph technique',
+  'マイク スケール ペンタ 実演 音階 アドリブ': 'microphone scale pentatonic playing improvisation',
+  'マイク リズム タイミング 早い 遅い 自動テンポアップ': 'microphone rhythm timing early late automatic tempo',
+  'マイク 録音 再生 保存 比較 先週 聴き比べ': 'microphone recording playback save compare last week',
+  '練習を選ぶ': 'Choose a practice mode',
+  '音声はこの端末で処理し、外部には送りません。画面を離れるとマイクは停止します。': 'Audio is processed locally. Leaving the screen stops the microphone.',
+  'カポ {0}F': 'Capo {0}F',
+};

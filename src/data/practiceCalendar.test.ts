@@ -37,6 +37,11 @@ describe('練習カレンダー', () => {
     expect(JSON.parse(localStorage.getItem(PRACTICE_DAYS_KEY)!)).toEqual(['2026-12-28']);
   });
 
+  it('マイクのリズム判定を拍数で表示する', () => {
+    save('gft-drills-v1', [{ mode: 'mic', label: 'リズム判定', count: 8, correct: 7, bpm: 80, at: now, seconds: 9 }]);
+    expect(getPracticeCalendar(now).days[0].activities[0]).toMatchObject({ beats: true, runs: 1, repetitions: 8 });
+  });
+
   it('伴奏の16区画を16回の反復と区別する', () => {
     save('gft-drills-v1', [{ mode: 'accompaniment', label: '指弾き入門', count: 16, at: now, seconds: 8 }]);
     expect(getPracticeCalendar(now).days[0].activities[0]).toMatchObject({ steps: true, runs: 1, repetitions: 16 });

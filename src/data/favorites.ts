@@ -1,3 +1,4 @@
+import { MIC_MODES } from './micModes';
 import { findChordStudy } from './chordStudy';
 import { LESSONS } from './lessons';
 import { isPracticalDrill } from './practicalDrills';
@@ -35,7 +36,7 @@ export function safeActivity(query: unknown, title: unknown): Activity | undefin
   const plan = value === 'courses' ? parsePlan(preset) : undefined;
   const valid = value === 'courses' ? !!plan && (preset === plan.plan.id || preset === `${plan.plan.id}-${plan.day}`)
     : value === 'techniques' ? TECHNIQUES.some(item => item.id === preset)
-    : value === 'mic' ? ['play', 'record', 'tuner'].includes(preset)
+    : value === 'mic' ? MIC_MODES.some(mode => mode.id === preset)
     : value === 'changes' ? !!chordChangePreset(preset)
     : value === 'backing' ? ['standard', 'blues', 'custom'].includes(preset) || !!parseTemporaryChords(preset)
     : value === 'rhythm' ? preset === 'stroke'
@@ -75,11 +76,19 @@ const rules: Record<string, Record<string, Validator>> = {
   phrases: { 'phrase-exercise': indices(PHRASE_EXERCISES), 'phrase-key': integer(0, 11), 'phrase-bpm': integer(0, 160), 'phrase-repeat': flag, 'phrase-backing': flag, 'phrase-echo': flag, 'phrase-hide': flag },
   listening: { 'listening-mode': flag, 'listening-automatic': bool },
   accompaniment: { 'accompaniment-preset': integer(0, 6), 'accompaniment-bpm': integer(40, 140), 'accompaniment-repeat': flag, 'accompaniment-example': flag, 'accompaniment-capo': integer(0, 7) },
+  'mic-timing': { 'timing-bpm': integer(40, 180), 'timing-compensation': integer(0, 300), 'timing-automatic': bool },
+  'mic-bend': { 'mic-bend-target': choice([100, 200]) },
+  'mic-scale': { 'mic-scale-index': choice([0, 1]) },
   mic: { 'mic-fret': choice([0, 5, 12]), 'mic-target': choice([0, 40, 45, 50, 55, 59, 64]) },
 };
 function settingsRules(query: string) {
   const params = new URLSearchParams(query);
   const mode = params.get('drill') ?? params.get('practice') ?? '';
+  if (mode === 'mic') {
+    const preset = params.get('preset');
+    if (preset === 'timing' || preset === 'bend' || preset === 'scale') return rules['mic-' + preset];
+    if (preset === 'record' || preset === 'vibrato') return {};
+  }
   return Object.prototype.hasOwnProperty.call(rules, mode) ? rules[mode] : {};
 }
 function validRaw(raw: unknown, validate: Validator): raw is string | null {
@@ -188,6 +197,10 @@ export function favoriteSummary(item: Favorite): string {
       else if (name.endsWith('-root')) values.push(value);
       else if (name === 'changes-section') values.push(value === null ? '全体' : `区間 ${value + 1}`);
       else if (name === 'basic-mode') values.push(({ 'position-to-note': '位置→音名', 'note-to-position': '音名→位置', interval: '度数' } as Record<string, string>)[value]);
+      else if (name === 'timing-compensation') values.push(`${value} ms`);
+      else if (name === 'timing-automatic' && value) values.push('+5 BPM');
+      else if (name === 'mic-bend-target') values.push(`${value} cent`);
+      else if (name === 'mic-scale-index') values.push(value ? 'Cメジャースケール' : 'Aマイナーペンタトニック');
       else if (name === 'mic-fret') values.push(`${value}F`);
       else if (name === 'mic-target') values.push(value === 0 ? '全弦' : `MIDI ${value}`);
     } catch { /* 検証済みの設定のみ表示 */ }

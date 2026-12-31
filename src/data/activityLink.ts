@@ -4,12 +4,7 @@ import { DRILL_NAMES, isPracticalDrill } from './practicalDrills';
 import { readPracticeSetting } from './practiceSettings';
 import { TECHNIQUES } from './techniques';
 import { parsePhrasePreset, phrasePreset, phrasePresetTitle, readPhrasePreset } from './phrasePreset';
-
-const mic = [
-  { id: 'tuner', title: 'チューナー' },
-  { id: 'play', title: 'ギターで弾いて回答' },
-  { id: 'record', title: '録音と聴き比べ' },
-];
+import { micMode } from './micModes';
 
 export function activityLink(mode: string, title: string, preset?: string) {
   if (!isPracticalDrill(mode)) return { query: '?practice=' + mode, title };
@@ -29,7 +24,7 @@ export function activityLink(mode: string, title: string, preset?: string) {
     const phrase = parsePhrasePreset(preset) ?? readPhrasePreset();
     selected = { id: phrasePreset(phrase.index, phrase.root, phrase.mode), title: phrasePresetTitle(phrase) };
   } else if (mode === 'mic') {
-    selected = mic.find(item => item.id === preset) ?? mic[0];
+    selected = micMode(preset);
   }
   // Other drills persist their live settings. A stale input preset would override them.
   return { query: '?drill=' + mode + (selected ? '&preset=' + selected.id : ''), title: selected?.title ?? DRILL_NAMES[mode] };

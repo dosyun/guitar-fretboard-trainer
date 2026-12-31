@@ -10,7 +10,7 @@ import { phrasePreset } from '../data/phrasePreset';
 
 const exercises: { mode: PracticalDrill; hint: string }[] = [
   { mode: 'accompaniment', hint: '指弾き・カッティング・パワーコード・カポ' },
-  { mode: 'mic', hint: 'チューナー・弾いて回答・録音' },
+  { mode: 'mic', hint: 'チューナー・奏法判定・リズム・録音' },
   { mode: 'courses', hint: '7つの目標から選ぶ日別課題' },
   { mode: 'techniques', hint: '8つの奏法をTAB譜で反復' },
   { mode: 'beginner', hint: '1日ずつ基礎を身につける' },
@@ -43,7 +43,11 @@ const shortcuts = [
   ['accompaniment', 'capo', 'カポタスト練習', '伴奏 カポ 移調 実音 弾き語り'],
   ['mic', 'tuner', 'チューナー', '音合わせ 調弦 チューニング マイク'],
   ['mic', 'play', 'ギターで弾いて回答', 'マイク 音程判定 単音 音名 指板暗記'],
-  ['mic', 'record', '録音と聴き比べ', 'マイク 録音 再生 保存 比較'],
+  ['mic', 'record', '録音と聴き比べ', 'マイク 録音 再生 保存 比較 先週 聴き比べ'],
+  ['mic', 'bend', 'チョーキング判定', 'マイク チョーキング ベンド 半音 全音 音程 グラフ 奏法'],
+  ['mic', 'vibrato', 'ビブラート分析', 'マイク ビブラート 揺れ幅 周期 グラフ 奏法'],
+  ['mic', 'scale', 'スケール実演判定', 'マイク スケール ペンタ 実演 音階 アドリブ'],
+  ['mic', 'timing', 'リズム判定', 'マイク リズム タイミング 早い 遅い 自動テンポアップ'],
   ['backing', 'custom', 'コード進行を作る', 'カスタム 自作 自由 伴奏'],
   ['backing', 'blues', '12小節ブルース', 'シャッフル ブルース A7 D7 E7'],
   ['rhythm', 'stroke', 'ストローク練習', '空振り アクセント ミュート カッティング ダウン アップ'],

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { deleteTake, listTakes, MAX_TAKE_MS, recordingError, saveTake, TAKE_DB, takeFilename } from './takeStore';
+import { deleteTake, filterTakes, listTakes, MAX_TAKE_MS, previousWeekTakes, recordingError, saveTake, TAKE_DB, takeFilename } from './takeStore';
 import type { SavedTake } from './takeStore';
 import { localizeSource } from '../i18n/source';
 import { takeRecorderEnglish } from '../i18n/takeRecorder';
@@ -66,6 +66,17 @@ describe('録音の専用保存領域', () => {
     expect((await listTakes()).map((item) => item.id)).toEqual(['two']);
   });
 
+  it('旧データと教材・開始時テンポを同じDBに保存し、名前変更後も保持する', async () => {
+    const recorded = { ...take('lesson', 20), lesson: { id: 'etude-1', title: '課題1', bpm: 80 } };
+    await saveTake(take());
+    await saveTake(recorded);
+    await saveTake({ ...recorded, name: '変更後' });
+    const rows = await listTakes();
+    expect(rows[0].lesson).toEqual(recorded.lesson);
+    expect(rows[1].lesson).toBeUndefined();
+    expect(db.open).toHaveBeenCalledWith(TAKE_DB, 1);
+  });
+
   it('容量不足でトランザクションが中断した場合は成功扱いにしない', async () => {
     db.fail(new DOMException('full', 'QuotaExceededError'));
     await expect(saveTake(take())).rejects.toMatchObject({ name: 'QuotaExceededError' });
@@ -80,6 +91,10 @@ describe('録音の専用保存領域', () => {
       { ...take(), durationMs: NaN },
       { ...take(), name: ' ' },
       { ...take(), name: 'a'.repeat(81) },
+      { ...take(), lesson: { id: '', title: '課題', bpm: 80 } },
+      { ...take(), lesson: { id: 'lesson', title: ' ', bpm: 80 } },
+      { ...take(), lesson: { id: 'lesson', title: '課題', bpm: NaN } },
+      { ...take(), lesson: { id: 'lesson', title: '課題', bpm: 0 } },
     ]) await expect(saveTake(invalid)).rejects.toThrow();
     expect(db.open).not.toHaveBeenCalled();
   });
@@ -87,6 +102,42 @@ describe('録音の専用保存領域', () => {
   it('保存非対応を明示して失敗する', async () => {
     vi.stubGlobal('indexedDB', undefined);
     await expect(listTakes()).rejects.toThrow('音声をダウンロード');
+  });
+});
+
+describe('教材別の前週比較', () => {
+  const day = 86_400_000;
+  const forLesson = (id: string, days: number, lessonId = 'etude'): SavedTake => ({
+    ...take(id, days * day), lesson: { id: lessonId, title: '同名の課題', bpm: 90 },
+  });
+
+  it('すべて・安定ID・教材未指定で絞り込み、旧録音を残す', () => {
+    const rows = [take(), forLesson('a', 20), forLesson('b', 21, 'other')];
+    expect(filterTakes(rows)).toEqual(rows);
+    expect(filterTakes(rows, 'etude').map((row) => row.id)).toEqual(['a']);
+    expect(filterTakes(rows, null).map((row) => row.id)).toEqual(['one']);
+  });
+
+  it('最新を基準に7日前に最も近い同教材の録音を選び、対象期間を返す', () => {
+    const rows = [forLesson('near', 13.5), forLesson('latest', 20), forLesson('other', 13, 'other'), forLesson('far', 12)];
+    const comparison = previousWeekTakes(rows, 'etude');
+    expect(comparison?.latest.id).toBe('latest');
+    expect(comparison?.previous?.id).toBe('near');
+    expect(comparison?.from).toBe(11 * day);
+    expect(comparison?.to).toBe(15 * day);
+    expect(rows[0].id).toBe('near');
+  });
+
+  it('5日前と9日前の境界を含め、同距離なら新しい録音を選ぶ', () => {
+    const rows = [forLesson('latest', 20), forLesson('old', 11), forLesson('new', 15)];
+    expect(previousWeekTakes(rows, 'etude')?.previous?.id).toBe('new');
+    expect(previousWeekTakes(rows.slice(0, 2), 'etude')?.previous?.id).toBe('old');
+  });
+
+  it('対象期間外・別教材・教材未指定を前週録音として補わない', () => {
+    const rows = [forLesson('latest', 20), forLesson('too-old', 10.999), forLesson('too-new', 15.001), forLesson('other', 13, 'other'), take('legacy', 13 * day)];
+    expect(previousWeekTakes(rows, 'etude')?.previous).toBeNull();
+    expect(previousWeekTakes(rows, 'missing')).toBeNull();
   });
 });
 

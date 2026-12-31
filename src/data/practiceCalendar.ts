@@ -111,7 +111,7 @@ export function getPracticeCalendar(now = Date.now()): { days: PracticeCalendarD
       || !Number.isFinite(value.seconds * 1000)) {
       incomplete = true; continue;
     }
-    append(value.at, `${DRILL_NAMES[value.mode]} · ${value.label}`, 0, value.count, value.seconds * 1000, 1, value.mode === 'accompaniment', value.mode === 'phrases');
+    append(value.at, `${DRILL_NAMES[value.mode]} · ${value.label}`, 0, value.count, value.seconds * 1000, 1, value.mode === 'accompaniment', value.mode === 'phrases' || (value.mode === 'mic' && typeof value.bpm === 'number'));
   }
   return { days: [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)), incomplete };
 }

@@ -1,3 +1,4 @@
+import { MicPracticeLink } from './LessonRecording';
 import { useEffect, useRef, useState } from 'react';
 import { cancelScheduled, getAudioTime, isSoundEnabled, playMidi, scheduleChord } from '../data/audio';
 import type { ScheduledAudio } from '../data/audio';
@@ -231,6 +232,7 @@ export function PentatonicPractice({ onClose, onPhrases, leftHanded = false }: {
       {stage === 'preview' && <div className="space-y-2">
         <button type="button" className={secondary} onClick={() => { stopAudio(); setHandsFree(true); }}>手を使わずに10問</button>
         <p className="text-xs text-dim">ギターを両手で弾く練習です。5秒後に答えを表示して試聴し、自動で次へ進みます。</p>
+        <MicPracticeLink mode="scale" />
         {onPhrases && <button type="button" className={secondary} onClick={() => { stopAudio(); onPhrases(); }}>TAB譜でフレーズを練習</button>}
       </div>}
       {!sound && <p className="text-xs text-dim">音が OFF です。音を聴くには設定で ON にしてください。</p>}

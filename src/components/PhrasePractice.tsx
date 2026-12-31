@@ -6,6 +6,7 @@ import { PHRASE_EXERCISES, PHRASE_KEYS, phraseNoteName, transposePhrase, type Ph
 import { PhraseEchoTransport } from '../data/phraseEcho';
 import { parsePhrasePreset, phrasePreset, type PhraseMode } from '../data/phrasePreset';
 import { phraseBeat } from '../data/phraseBeat';
+import { LessonRecording } from './LessonRecording';
 import { useDrillSetting } from '../hooks/useDrillSetting';
 
 const secondary = 'min-h-12 rounded-lg border border-hair bg-panel px-3 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
@@ -23,6 +24,8 @@ interface Props {
 
 export function PhrasePractice({ initialPreset, onSelect, onClose, leftHanded = false }: Props) {
   const preset = parsePhrasePreset(initialPreset);
+  const [storedBpm, setBpm] = useDrillSetting('phrase-bpm', 72, 160);
+  const bpm = Math.max(40, storedBpm);
   const [index, setIndex] = useDrillSetting('phrase-exercise', 0, PHRASE_EXERCISES.length - 1, preset?.index);
   const [root, setRoot] = useDrillSetting('phrase-key', 9, 11, preset?.root);
   const [echo, setEcho] = useDrillSetting('phrase-echo', 0, 1, preset && Number(preset.mode === 'echo'));
@@ -62,8 +65,10 @@ export function PhrasePractice({ initialPreset, onSelect, onClose, leftHanded = 
           className="min-h-12 rounded-lg border border-hair bg-panel px-1 text-xs text-ink aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent sm:text-sm"
           onClick={() => choose(index, root, value)}>{label}</button>)}
       </div>
-      <PhrasePlayer key={phrasePreset(index, root, mode)} {...{ exercise, root, mode, leftHanded }} />
+      <PhrasePlayer key={phrasePreset(index, root, mode)} {...{ exercise, root, mode, leftHanded, bpm, setBpm }} />
     </div>
+    <LessonRecording id={'phrases:' + exercise.id + ':' + root}
+      title={exercise.title + ' · ' + PHRASE_KEYS[root] + (exercise.tonality === 'minor' ? 'm' : '')} bpm={bpm} />
     <div className="space-y-2 text-sm leading-relaxed text-ink">
       <h2 className="font-semibold">{exercise.title}</h2>
       <p>{exercise.tip}</p>
@@ -75,13 +80,12 @@ export function PhrasePractice({ initialPreset, onSelect, onClose, leftHanded = 
   </section>;
 }
 
-function PhrasePlayer({ exercise, root, mode, leftHanded }: {
+function PhrasePlayer({ exercise, root, mode, leftHanded, bpm, setBpm }: {
+  bpm: number; setBpm: (bpm: number) => void;
   exercise: PhraseExercise; root: number; mode: PhraseMode; leftHanded: boolean;
 }) {
   const score = useMemo(() => transposePhrase(exercise, root), [exercise, root]);
   const isEcho = mode === 'echo';
-  const [storedBpm, setBpm] = useDrillSetting('phrase-bpm', 72, 160);
-  const bpm = Math.max(40, storedBpm);
   const [repeat, setRepeat] = useDrillSetting('phrase-repeat', 1, 1);
   const [hide, setHide] = useDrillSetting('phrase-hide', 0, 1);
   const hidden = isEcho && !!hide;

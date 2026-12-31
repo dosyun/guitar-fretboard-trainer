@@ -5,6 +5,7 @@ import { findChordStudy } from '../data/chordStudy';
 import { CHORD_CHANGE_BEATS, CHORD_CHANGE_COUNT, CHORD_CHANGE_PAIRS, CHORD_CHANGE_TEMPOS, chordChangeFrame, chordChangePreset, chordChangeSection } from '../data/chordChanges';
 import { createPerformanceClock } from '../data/performanceClock';
 import { recordDrill } from '../data/drillHistory';
+import { LessonRecording } from './LessonRecording';
 import { usePracticeSetting } from '../hooks/usePracticeSetting';
 import { VoicingDiagram } from './VoicingDiagram';
 
@@ -179,6 +180,7 @@ export function ChordChangePractice({ onClose, initialPreset }: { onClose: () =>
       </div>}
       <details className="text-sm text-dim"><summary className="flex min-h-12 cursor-pointer items-center">押さえ方と練習のヒント</summary><p className="py-2 leading-relaxed text-ink">{pair.advice}</p><p>弦番号を図で確認します。○は開放弦、×は弾かない弦です。</p><p>音のON/OFFは設定に従います。タブを離れると一時停止します。</p></details>
     </div>
+    <LessonRecording id={'changes:' + slugs.join(',')} title={chords.map(c => c.name).join(' / ')} bpm={bpm} />
     <a className="inline-flex min-h-12 items-center text-sm text-dim underline hover:text-ink" href={`${import.meta.env.BASE_URL}guides/chord-changes/`}>コードチェンジの練習手順を読む</a>
   </section>;
 }
